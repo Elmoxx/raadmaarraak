@@ -891,9 +891,10 @@ function save(){try{localStorage.setItem(stateKey(index),JSON.stringify(states[i
 function result(r,s) {
   if(isEstimate(r))return estimateResult(r,s);
   if(r.mode==='cut'){
-    const fraction=moments(half(r.poly,s.a,s.b)).area/r.center.area;
-    const small=clamp(Math.min(fraction,1-fraction),0,.5);
-    return {score:Math.round(2000*small),ratio:small,positiveTenths:clamp(Math.round(fraction*1000),0,1000)};
+    const rawTenths=clamp(1000*moments(half(r.poly,s.a,s.b)).area/r.center.area,0,1000);
+    const smallerTenths=Math.round(Math.min(rawTenths,1000-rawTenths));
+    const positiveTenths=rawTenths<=500?smallerTenths:1000-smallerTenths;
+    return {score:2*smallerTenths,smallerTenths,positiveTenths};
   }
   const distance=Math.hypot(s.p.x-r.center.x,s.p.y-r.center.y)/r.size;
   return {score:Math.round(1000*clamp(1-2*distance,0,1)),distance};
@@ -1115,17 +1116,20 @@ function scoreInfo(r,s){
   if(isEstimate(r))return s.locked?estimateFeedback(r,s):{explanation:r.rule};
   const cut=r.mode==='cut', dimension=r.box.right-r.box.left>=r.box.bottom-r.box.top?'breedte':'hoogte';
   if(!s.locked){
-    const explanation=cut?'Een verdeling van 50/50 levert 1.000 punten op. Voor elk procentpunt dat het kleinste stuk onder de 50% zit, gaan er 20 punten af. Een verdeling van 45/55 levert dus 900 punten op.':
+    const explanation=cut?'We ronden de oppervlaktes af op één decimaal. Toont elk stuk 50%, dan krijg je 1.000 punten. Voor elke 0,1 procentpunt die het kleinste stuk onder de 50% zit, gaan er 2 punten af. Zo levert 49,9% tegenover 50,1% precies 998 punten op.':
       'Precies op het zwaartepunt levert 1.000 punten op. We vergelijken de afstand van je prik tot het zwaartepunt met de langste maat van de figuur. Bij deze figuur is dat de '+dimension+'. Elke 1% afstand kost 20 punten. Bij 5% afstand krijg je dus 900 punten.';
     return {explanation};
   }
-  const res=result(r,s),small=cut?Math.min(res.positiveTenths,1000-res.positiveTenths)/10:0;
-  const detail=cut?decimal(small)+'% tegenover '+decimal(100-small)+'%':decimal(res.distance*100)+'% ernaast · rood is het zwaartepunt';
-  const error=cut?(.5-res.ratio)*100:res.distance*100;
-  const measured=error.toLocaleString('nl-NL',{maximumFractionDigits:2});
-  const difference=cut?'Je kleinste stuk wijkt '+measured+' procentpunt af van 50%.':
-    'De afstand tussen jouw prik (wit) en het zwaartepunt (rood) is '+measured+'% van de '+dimension+'.';
-  return {detail,explanation:difference+' '+(cut?'Elk procentpunt verschil':'Elke 1% afstand')+' kost 20 punten. We ronden de eindscore af op hele punten.'+(error>=50?' De laagste score is 0.':'')};
+  const res=result(r,s);
+  if(cut){
+    const detail=decimal(res.smallerTenths/10)+'% tegenover '+decimal((1000-res.smallerTenths)/10)+'%';
+    const explanation=res.smallerTenths===500?'Afgerond op één decimaal zijn beide stukken 50%. Dat levert 1.000 punten op.':
+      'Je kleinste stuk is afgerond '+decimal(res.smallerTenths/10)+'%. Dat is '+decimal((500-res.smallerTenths)/10)+' procentpunt onder de 50%. Elk procentpunt verschil kost 20 punten.';
+    return {detail,explanation};
+  }
+  const error=res.distance*100,measured=error.toLocaleString('nl-NL',{maximumFractionDigits:2});
+  const detail=decimal(error)+'% ernaast · rood is het zwaartepunt';
+  return {detail,explanation:'De afstand tussen jouw prik (wit) en het zwaartepunt (rood) is '+measured+'% van de '+dimension+'. Elke 1% afstand kost 20 punten. We ronden de eindscore af op hele punten.'+(error>=50?' De laagste score is 0.':'')};
 }
 function render(){
   const r=rounds[index],s=states[index],cut=r.mode==='cut',balance=r.mode==='balance';
