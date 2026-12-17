@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8ef">
+  <meta name="description" content="Over Op Gevoel, het dagelijkse schattingsspel van Elmar Jansen.">
+  <title>Over Op Gevoel</title>
+  <link rel="icon" href="apple-touch-icon.png" type="image/png">
+  <style>
+    :root {
+      font: 100%/1.55 "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      color: #252d26;
+      background: #faf8ef;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1rem, 6vw, 4rem) 1rem; }
+    main {
+      max-width: 39rem;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 2.75rem);
+      border: 1.5px solid #252d26;
+      border-radius: 14px;
+      background: #fffdf6;
+      box-shadow: 3px 4px 0 #e0dfd1;
+    }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.12; }
+    h1 { margin: 0 0 .75rem; font-size: clamp(2.2rem, 7vw, 3.2rem); letter-spacing: -.055em; }
+    h2 { margin: 0; font-size: 1.4rem; }
+    p { margin: .55rem 0 0; }
+    section { margin: 1.25rem 0; padding-top: 1.1rem; border-top: 1px dashed #b6b9aa; }
+    a, button { color: #27553f; text-underline-offset: .2em; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #005872; outline-offset: 3px; }
+    #erase { padding: .5rem 0; border: 0; background: transparent; font: inherit; text-decoration: underline; cursor: pointer; }
+    #status:empty { margin: 0; }
+    .back { display: inline-block; padding: .65rem 1rem; border-radius: 9px; color: #fffdf6; background: #252d26; font-weight: 700; text-decoration: none; }
+    .back:hover { background: #405143; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Over Op Gevoel</h1>
+    <p>Hoeveel knikkers zitten er in de pot? Waar ligt het zwaartepunt? Elke dag krijgt iedereen dezelfde vijf schattingen. Hoe dichter je erbij zit, hoe meer punten je verdient. Na afloop kun je je scorekaart delen.</p>
+    <p>Gemaakt door <a href="https://www.linkedin.com/in/elmarjjansen/">Elmar Jansen</a>.</p>
+
+    <section>
+      <h2>Je spelvoortgang</h2>
+      <p>Je browser bewaart je antwoorden op dit apparaat, zodat je later verder kunt spelen. Het spel houdt geen bezoekersstatistieken bij. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> registreert je IP-adres voor de beveiliging.</p>
+      <button id="erase" type="button">Wis mijn spelvoortgang</button>
+      <p id="status" role="status"></p>
+    </section>
+
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> Terug naar het spel</a>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get('test') === 'morgen') {
+      document.querySelector('.back').search = '?test=morgen';
+    }
+    document.getElementById('erase').addEventListener('click', () => {
+      if (!confirm('Wil je je antwoorden en scores van Op Gevoel op dit apparaat wissen?')) return;
+      const status = document.getElementById('status');
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (/^op-gevoel-(?:test-)?v1-\d{4}-\d{2}-\d{2}-/.test(key)) localStorage.removeItem(key);
+        }
+        status.textContent = 'Je spelvoortgang is gewist.';
+      } catch {
+        status.textContent = 'Je browser geeft geen toegang tot de lokale opslag.';
+      }
+    });
+  </script>
+</body>
+</html>

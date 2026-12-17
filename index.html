@@ -92,7 +92,9 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 #manual-copy{margin-top:8px;width:100%;height:100px}
 dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 
-  .game-footer{padding:0 0 2rem}.game-footer a{color:var(--muted);text-underline-offset:.2em;padding-block:.5rem}.game-footer a:focus-visible{outline:3px solid #005872;outline-offset:3px}
+.score-footer{border-top:1px dashed #b6b9aa;text-align:center}
+.score-footer a{display:inline-block;padding:10px 14px;color:var(--muted);font-size:.875rem;text-underline-offset:.2em}
+.score-footer a:focus-visible{outline:3px solid #005872;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -153,10 +155,10 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
       <nav id="rounds" aria-label="Kies een ronde"></nav>
       <div class="total"><span>Dagtotaal</span><div><strong id="total">0</strong><small> / 5.000</small></div></div>
       <button id="open-result" hidden>Deel je uitslag</button>
+      <footer class="score-footer"><a id="about-link" href="over.html">Over Op Gevoel</a></footer>
     </aside>
   </div>
 </main>
-<footer class="wrap game-footer"><a href="/op-gevoel/privacy.html">Privacy &amp; statistieken</a></footer>
 <dialog id="dialog"><div class="dialog-body"><button id="close" class="close" aria-label="Sluiten">×</button><h2 id="dialog-title"></h2><div id="dialog-content"></div></div></dialog>
 <script>
 'use strict';
@@ -624,6 +626,8 @@ const dayFormat = new Intl.DateTimeFormat('sv-SE', amsterdam);
 const today = dayFormat.format(new Date());
 const openedURL = new URL(location.href);
 const preview = openedURL.searchParams.get('test') === 'morgen';
+if (openedURL.pathname.endsWith('/vandaag/')) $('about-link').href = '../over.html';
+if (preview) $('about-link').search = '?test=morgen';
 // Start at noon on the Amsterdam calendar date, including on clock-change days.
 const day = preview ? dayFormat.format(Date.parse(today+'T12:00:00Z') + 86400000) : today;
 if (/^https?:$/.test(location.protocol) && (openedURL.searchParams.has('d') || openedURL.searchParams.has('s'))) {
