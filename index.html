@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8ef">
   <title>Op Gevoel · het dagelijkse schattingsspel</title>
-  <meta name="description" content="Speel vijf korte schattingsspelletjes en daag je familie of vrienden uit. Wie komt het dichtst bij 5.000 punten?">
-  <meta property="og:title" content="Op Gevoel · kun jij mijn score verslaan?">
-  <meta property="og:description" content="Vijf schattingen, 5.000 punten. Speel dezelfde dagreeks en vergelijk jullie scores per ronde.">
+  <meta name="description" content="Elke dag vijf nieuwe schattingen. Speel op gevoel en deel je scorekaart.">
+  <meta property="og:title" content="Op Gevoel · het dagelijkse schattingsspel">
+  <meta property="og:description" content="Elke dag vijf nieuwe schattingen. Speel op gevoel en deel je scorekaart.">
+  <meta property="og:url" content="https://elmoxx.github.io/op-gevoel/">
+  <link rel="canonical" href="https://elmoxx.github.io/op-gevoel/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="nl_NL">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f46a51'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23242d26'/%3E%3Cpath d='M9 49L55 15' stroke='%23f46a51' stroke-width='6'/%3E%3C/svg%3E">
@@ -31,7 +33,7 @@ h1{font-size:clamp(3.2rem,6.1vw,5.15rem);line-height:1.05;letter-spacing:-.069em
 .point-controls{display:flex;align-items:center;gap:7px}.point-controls span,#balance-hint{font-size:.92rem;color:var(--muted);font-weight:600}.point-controls span{margin-right:3px}.point-controls button{border:1px solid #9caa9b;background:transparent;font:700 15px ui-monospace,monospace;border-radius:50%;width:35px;height:35px}.point-controls button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fffdf4}.primary{border:1.5px solid var(--ink);background:var(--ink);color:#fffdf5;border-radius:9px;font-weight:750;padding:12px 24px;min-height:46px;font-size:1rem}.primary:hover:not(:disabled){background:#405143}.primary:active:not(:disabled){transform:translateY(1px)}
 .scorecard{border:1.4px solid var(--ink);border-radius:13px;background:#fffdf6;overflow:hidden;margin-top:3px;box-shadow:3px 4px 0 #e0dfd1}.score-head{display:flex;align-items:center;justify-content:space-between;padding:18px 19px 14px;border-bottom:1px dashed #b6b9aa}.score-head h2{font-size:1.5rem;letter-spacing:-.06em}.ticketsign{color:#c84b35;font-size:25px;line-height:1;font-style:normal}.scorecard nav{padding:9px}.round{width:100%;border:1px solid transparent;display:flex;align-items:center;gap:10px;background:transparent;text-align:left;border-radius:8px;padding:8px 7px;min-height:59px}.round:hover{background:#f5f2e7}.round[aria-current=step]{background:#f9e3ce;border-color:#cbad93}.mini{flex:0 0 auto;width:45px;height:39px}.names{min-width:0}.names b,.names small{display:block}.names b{font-size:.98rem;line-height:1.35}.names small{color:#62685e;font-size:.81rem}.round-status{margin-left:auto;color:#536154;font:650 .83rem ui-monospace,monospace}.round[aria-current=step] .round-status{color:var(--ink)}.active-dot{display:block;width:8px;height:8px;border-radius:50%;background:#c64e34}.total{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #b6b9aa;margin:0 16px;padding:14px 0 17px;font-size:.92rem;font-weight:650}.total strong{font-size:1.8rem;letter-spacing:-.05em}.total small{font:.83rem ui-monospace,monospace;color:#59645b}
 #feedback strong,#feedback small{display:block}#feedback strong{font-size:1.15rem}#feedback small{font-size:.89rem;color:var(--muted);margin-top:2px}
-dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding:0;width:min(420px,calc(100% - 32px));background:var(--paper);box-shadow:4px 5px 0 #252d26}dialog::backdrop{background:#1b211bd0}.dialog-body{padding:29px;position:relative}.close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:26px;width:36px;height:36px}.dialog-body h2{font-size:2rem;letter-spacing:-.06em;margin-bottom:16px;margin-right:22px}.dialog-body p{line-height:1.5;margin:12px 0}.dialog-body .primary{margin-top:10px}.big-score{font:700 2.8rem Georgia;letter-spacing:-.06em}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
+dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding:0;width:min(420px,calc(100% - 32px));background:var(--paper);box-shadow:4px 5px 0 #252d26}dialog::backdrop{background:#1b211bd0}.dialog-body{padding:29px;position:relative}.close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:26px;width:36px;height:36px}.dialog-body h2{font-size:2rem;letter-spacing:-.06em;margin-bottom:16px;margin-right:22px}.dialog-body p{line-height:1.5;margin:12px 0}.dialog-body .primary{margin-top:10px}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
 @media(min-width:1450px){.layout{padding-top:60px}}
 @media(max-width:900px){.wrap{width:calc(100% - 40px)}.layout{gap:20px;grid-template-columns:minmax(0,1fr) 235px}.score-head{padding-inline:13px}.round{gap:5px}.mini{width:38px}.controlbar{padding:12px}.instruction{min-height:3em}}
 @media(max-width:720px){.wrap{width:calc(100% - 32px);max-width:570px}.top{height:61px}.brand{font-size:26px}.brandmark{width:28px;height:28px;margin-right:8px}.layout{display:block;padding:24px 0 32px}.eyebrow{font-size:.72rem;gap:8px}h1{font-size:clamp(2.85rem,10vw,3.8rem);margin:9px 0 6px}.instruction{min-height:0;font-size:1rem;margin-bottom:14px}#board{aspect-ratio:1.36}.object-label{left:15px;top:14px}.controlbar{min-height:69px}.scorecard{margin-top:24px}.score-head{padding:12px 15px}.score-head h2{font-size:1.28rem}.scorecard nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}.round{flex-direction:column;justify-content:center;gap:0;min-height:58px;padding:4px 0}.round .names{display:none}.round-status{margin:0;font-size:.75rem;min-height:16px;display:grid;place-items:center}.mini{width:39px;height:29px}.total{padding:7px 0 9px}.total strong{font-size:1.45rem}.point-controls button{width:38px;height:38px}.primary{padding:11px 16px}.controlbar #feedback small{font-size:.82rem}}
@@ -74,12 +76,19 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 }
 #weight-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.88rem}
 #weight-sources a{color:#335744;text-underline-offset:2px}
-#invite{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-left:3px solid #d66148;padding:9px 13px;background:#f7e6d3;font-weight:650}#invite a{color:#34523f}
 #open-result{display:block;width:calc(100% - 32px);margin:0 16px 15px;border:1px solid #879786;border-radius:8px;padding:10px;background:#e8efdf;font-weight:700}
-.breakdown{border-collapse:collapse;width:100%;margin:16px 0;font-size:.95rem;font-variant-numeric:tabular-nums}.breakdown th,.breakdown td{padding:5px 3px;text-align:right}.breakdown th:first-child{text-align:left}.breakdown tbody th{font-weight:550}.breakdown thead,.breakdown tfoot{border-block-end:1px solid #c6c7b9}.breakdown tfoot{border-block-start:1px solid #c6c7b9;border-block-end:0;font-weight:750}.share-actions{display:grid;gap:8px}.share-actions .primary,.share-actions button{margin:0;display:block;text-align:center;text-decoration:none}.share-actions button{border:1px solid #8e9a8b;border-radius:9px;background:transparent;padding:10px;font-weight:650}.replay{display:block;margin:12px auto 0;border:0;background:transparent;text-decoration:underline;padding:6px;color:#51604f}#copy-status:not(:empty){font-size:.92rem;margin-top:8px}#manual-copy{margin-top:8px;width:100%;height:100px}dialog{max-height:calc(100svh - 30px);overflow-y:auto}
+
+#score-image{display:block;width:100%;height:auto;border:1px solid #b9bfaf;border-radius:10px;margin-bottom:16px}
+.share-actions{display:grid;gap:8px}
+.share-actions button,.share-actions a{display:block;text-align:center;text-decoration:none;padding:11px 8px;min-height:44px;font-weight:650;border-radius:9px}
+.share-actions .primary{margin:0}
+.share-actions button:not(.primary),.share-actions a{border:1px solid #8e9a8b;color:var(--ink);background:transparent}
+.replay{display:block;margin:12px auto 0;border:0;background:transparent;text-decoration:underline;padding:6px;color:#51604f}
+#copy-status:not(:empty){font-size:.92rem;margin-top:8px}
+#manual-copy{margin-top:8px;width:100%;height:100px}
+dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 
   </style>
-
 </head>
 <body>
 <header><div class="top wrap">
@@ -87,7 +96,6 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
   <button class="rules-link" id="rules"><span aria-hidden="true">?</span> Spelregels</button>
 </div></header>
 <main class="wrap">
-  <div id="invite" hidden><span id="invite-text"></span><a id="today-link" href="./">Speel vandaag</a></div>
   <div class="layout">
     <section class="play" aria-labelledby="heading">
       <div class="eyebrow"><span class="live-dot"></span><span id="round-text"></span><span class="dash"></span><time id="game-date"></time></div>
@@ -570,19 +578,15 @@ const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const nl = n => n.toLocaleString('nl-NL');
 const decimal = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 1 });
 const amsterdam = { timeZone: 'Europe/Amsterdam' };
-const today = new Date();
-const localDay = new Intl.DateTimeFormat('sv-SE', amsterdam).format(today);
-function readInvite(search){
-  const params=new URLSearchParams(search),stamp=params.get('d'),value=params.get('s');
-  if(!/^\d{8}$/.test(stamp)||!/^\d{1,4}(?:-\d{1,4}){4}$/.test(value))return null;
-  const day=stamp.slice(0,4)+'-'+stamp.slice(4,6)+'-'+stamp.slice(6);
-  const date=new Date(day+'T12:00:00Z');
-  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)return null;
-  const scores=value.split('-').map(Number);
-  return scores.every(n=>n<=1000)?{day,scores}:null;
+const publicURL = document.querySelector('link[rel="canonical"]').href;
+const dayFormat = new Intl.DateTimeFormat('sv-SE', amsterdam);
+const day = dayFormat.format(new Date());
+const openedURL = new URL(location.href);
+if (/^https?:$/.test(location.protocol) && (openedURL.searchParams.has('d') || openedURL.searchParams.has('s'))) {
+  openedURL.searchParams.delete('d');
+  openedURL.searchParams.delete('s');
+  history.replaceState(history.state, '', openedURL);
 }
-const invite=readInvite(location.search);
-const day=invite?invite.day:localDay;
 const daySeed = Number(day.replaceAll('-', ''));
 function dailyIndex(seed){
   const y=Math.floor(seed/10000),m=Math.floor(seed/100)%100,d=seed%100;
@@ -1017,11 +1021,6 @@ function draw(){
   }
 }
 const dateLong=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'long'}).format(new Date(day+'T12:00:00Z'));
-if(invite){
-  $('invite').hidden=false;
-  $('invite-text').textContent='Uitdaging voor '+dateLong+' · je uitdager haalde '+nl(invite.scores.reduce((a,b)=>a+b,0))+' punten.';
-  $('today-link').hidden=day===localDay;
-}
 $('game-date').textContent=dateLong;
 $('game-date').dateTime=day;
 function drawNav(){
@@ -1113,7 +1112,6 @@ function render(){
     $('action').textContent=states.every(x=>x.locked)?'Bekijk dagscore':'Volgende ronde';
   }
   $('open-result').hidden=!states.every(state=>state.locked);
-  $('open-result').textContent=invite?'Vergelijk jullie scores':'Deel je uitslag';
   drawNav();controls();
 }
 function selectRound(i,scroll=false){
@@ -1285,38 +1283,88 @@ $('rules').addEventListener('click',()=>{
 $('close').addEventListener('click',()=>$('dialog').close());
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=$('dialog').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close();}});
 const shareIcons=['🍰','🎯','⚖️','💧','🫙'];
-function challengeURL(scores){
-  const base=location.protocol==='file:'?'https://elmoxx.github.io/op-gevoel/':location.href;
-  const url=new URL(base);url.hash='';url.search='';
-  url.searchParams.set('d',day.replaceAll('-',''));url.searchParams.set('s',scores.join('-'));
-  return url.href;
-}
-function shareMessage(scores){
-  const total=scores.reduce((a,b)=>a+b,0);
-  const lines=rounds.map((r,i)=>shareIcons[i]+' '+gameName(r)+' · '+nl(scores[i])+' / 1.000');
-  return ['Op Gevoel · '+dateLong,'Mijn score: '+nl(total)+' / 5.000','',...lines,'','Kun jij mijn score verslaan?',challengeURL(scores)].join('\n');
+
+function drawScorecard(scores,total,date){
+  const card=document.createElement('canvas');
+  card.width=840;
+  card.height=874;
+  const ctx=card.getContext('2d');
+  ctx.scale(2,2);
+  ctx.fillStyle='#fffdf6';
+  ctx.fillRect(0,0,420,437);
+
+  function write(text,x,y,font,color=ink,align='left'){
+    ctx.font=font;
+    ctx.fillStyle=color;
+    ctx.textAlign=align;
+    ctx.fillText(text,x,y);
+  }
+  ctx.save();
+  ctx.translate(39,37);
+  ctx.rotate(-Math.PI/7);
+  for(const [color,y,angle] of [[ink,-2,Math.PI],['#fa7058',2,0]]){
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(0,y,14,angle,angle+Math.PI);
+    ctx.fill();
+  }
+  ctx.restore();
+  write('Op Gevoel',63,46,'bold 28px Arial');
+  write(date,396,43,'15px Arial','#536154','right');
+
+  const icons=document.querySelectorAll('#rounds .mini');
+  rounds.forEach((round,i)=>{
+    const top=70+i*49;
+    ctx.fillStyle='#dfdfd1';
+    ctx.fillRect(24,top,372,1);
+    ctx.drawImage(icons[i],24,top+3,50,42);
+    write(gameName(round),84,top+31,'bold 19px Arial');
+    write(nl(scores[i]),396,top+31,'bold 20px Arial',ink,'right');
+  });
+  ctx.fillStyle='#e8efdf';
+  ctx.fillRect(0,315,420,77);
+  write('Dagtotaal',24,360,'bold 21px Georgia');
+  write(nl(total)+' / 5.000',396,362,'bold 28px Georgia',ink,'right');
+  write(publicURL.replace(/^https:\/\//,''),210,421,'16px Arial','#536154','center');
+  return card;
 }
 function summary(){
   if(!states.every(s=>s.locked))return;
   const scores=states.map((s,i)=>result(rounds[i],s).score);
   const total=scores.reduce((a,b)=>a+b,0);
-  const other=invite?.scores,otherTotal=other?.reduce((a,b)=>a+b,0),diff=total-otherTotal;
-  const verdict=!other?'':diff===0?'Jullie spelen gelijk.':diff>0?'Jij wint met '+nl(diff)+' '+(diff===1?'punt.':'punten.'):'Je uitdager wint met '+nl(-diff)+' '+(diff===-1?'punt.':'punten.');
-  const rows=rounds.map((r,i)=>'<tr><th scope="row">'+gameName(r)+'</th><td>'+nl(scores[i])+'</td>'+(other?'<td>'+nl(other[i])+'</td>':'')+'</tr>').join('');
-  openDialog(other?'Jullie uitslag':'Jouw dagscore',
-    '<div class="big-score">'+nl(total)+'</div><p>van de 5.000 punten op '+dateLong+'.</p>'+
-    (other?'<p><b>'+verdict+'</b></p>':'')+
-    '<table class="breakdown"><thead><tr><th>Spel</th><th>Jij</th>'+(other?'<th>Uitdager</th>':'')+'</tr></thead><tbody>'+rows+
-    '</tbody><tfoot><tr><th>Totaal</th><td>'+nl(total)+'</td>'+(other?'<td>'+nl(otherTotal)+'</td>':'')+'</tr></tfoot></table>'+
-    '<div class="share-actions"><a class="primary" id="whatsapp" target="_blank" rel="noopener noreferrer">Deel via WhatsApp</a><button id="copy-result">Kopieer uitslag en link</button></div>'+
+  const date=dateLong+' '+day.slice(0,4);
+  const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
+  const text=['Op Gevoel · '+date,'Mijn score: '+nl(total)+' / 5.000','',
+    ...lines.map((line,i)=>shareIcons[i]+' '+line),'',publicURL].join('\n');
+  const card=drawScorecard(scores,total,date);
+  openDialog('Jouw scorekaart',
+    '<img id="score-image" width="840" height="874">'+
+    '<div class="share-actions"><button class="primary" id="copy-result">Kopieer uitslag en link</button>'+
+    '<button id="copy-image">Kopieer scorekaart als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
     '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
-  const text=shareMessage(scores);
-  $('whatsapp').href='https://wa.me/?text='+encodeURIComponent(text);
+  const image=$('score-image'),download=$('save-image'),status=$('copy-status');
+  image.alt=['Op Gevoel, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
+  image.src=card.toDataURL('image/png');
+  download.href=image.src;
+  download.download='op-gevoel-'+day+'.png';
+  const copyImage=$('copy-image');
+  copyImage.hidden=!(navigator.clipboard?.write && window.ClipboardItem);
+  download.hidden=!copyImage.hidden;
+  copyImage.addEventListener('click',async()=>{
+    try{
+      const png=new Promise((resolve,reject)=>card.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')), 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+      status.textContent='Scorekaart gekopieerd. Je kunt de afbeelding nu plakken.';
+    }catch{
+      download.hidden=false;
+      status.textContent='Kopiëren is hier geblokkeerd. Bewaar de scorekaart als PNG.';
+    }
+  });
   $('copy-result').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(text);$('copy-status').textContent='Uitslag en link gekopieerd.';}
+    try{await navigator.clipboard.writeText(text);status.textContent='Uitslag en link gekopieerd.';}
     catch{
       const field=$('manual-copy');field.hidden=false;field.value=text;field.focus();field.select();
-      $('copy-status').textContent='Selecteer en kopieer je uitslag hieronder.';
+      status.textContent='Kopieer de geselecteerde uitslag met link.';
     }
   });
   $('replay').addEventListener('click',()=>{
@@ -1335,7 +1383,7 @@ window.addEventListener('storage',e=>{
   if(e.key===null||e.key.startsWith(prefix)){rounds.forEach((_,i)=>states[i]=read(i));selectRound(index);}
 });
 function checkDay(){
-  if(!invite && new Intl.DateTimeFormat('sv-SE',amsterdam).format(new Date())!==day)location.reload();
+  if(dayFormat.format(new Date())!==day)location.reload();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
 window.addEventListener('pageshow',checkDay);
@@ -1345,7 +1393,6 @@ function checkAtMinuteBoundary(){
 checkAtMinuteBoundary();
 new ResizeObserver(fit).observe(board);
 render();fit();
-if(invite && states.every(s=>s.locked))summary();
 
 </script>
 </body></html>
