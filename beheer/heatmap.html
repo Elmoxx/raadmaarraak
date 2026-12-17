@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heatmap maken · Op Gevoel</title><style>
+:root{color:#283127;background:#faf8ef;font:1rem/1.5 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:2rem 1rem}h1{font:700 clamp(2rem,7vw,3.8rem)/1.1 Georgia,serif;letter-spacing:-.05em;margin:.2rem 0}label{display:block;font-weight:650}input{display:block;margin:.5rem 0 1rem;max-width:100%;font:inherit}canvas{display:block;width:100%;height:auto;border-radius:12px}a{color:#23523a;font-weight:650}p{max-width:64ch}[hidden]{display:none}
+</style></head><body><main><h1>Heatmap van In balans</h1><p>Download in je telbestand het tabblad van één speeldag als CSV. Kies het bestand hieronder. Je browser maakt de afbeelding op je eigen apparaat.</p><label for="file">CSV van de speeldag</label><input id="file" type="file" accept=".csv,text/csv"><p id="status" role="status"></p><canvas id="out" width="1040" height="750" hidden aria-label="Heatmap met de dagfiguur en het echte zwaartepunt"></canvas><p><a id="png" hidden>Download de heatmap als PNG</a></p></main><script src="balans-1.js"></script><script>
+'use strict';
+function parseGrid(text) {
+  const lines = text.trimEnd().replace(/^\uFEFF/, '').split(/\r?\n/);
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const [version,day,cols,rows] = lines.shift().split(sep);
+  if (version !== 'balans-1' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || cols !== '208' || rows !== '120' || lines.length > 120) throw new Error('Kies een CSV van één dagtabblad van In balans.');
+  const bins = new Float64Array(208*120);
+  let total = 0;
+  lines.forEach((line,y) => {
+    const values = line.split(sep);
+    if(values.length>208) throw new Error('Het bestand bevat te veel kolommen.');
+    values.forEach((n,x) => {
+      if(n === '') return;
+      if(!/^\d+$/.test(n) || !Number.isSafeInteger(+n) || +n>1e9) throw new Error('Een rastervak bevat een ongeldig aantal.');
+      bins[y*208+x]=+n; total+=+n;
+    });
+  });
+  return {day,bins,total};
+}
+function densityLayer(bins) {
+  // Smooth the counted grid after collection, so the original precision is preserved.
+  const density=new Float64Array(bins.length);
+  for(let i=0;i<bins.length;i++) if(bins[i]) {
+    const x=i%208,y=Math.floor(i/208);
+    for(let dy=-9;dy<=9;dy++) for(let dx=-9;dx<=9;dx++) {
+      const xx=x+dx,yy=y+dy;
+      if(xx>=0 && xx<208 && yy>=0 && yy<120) density[yy*208+xx]+=bins[i]*Math.exp(-(dx*dx+dy*dy)/18);
+    }
+  }
+  const peak=Math.max(...density), layer=document.createElement('canvas');layer.width=208;layer.height=120;
+  const ctx=layer.getContext('2d'), pixels=ctx.createImageData(208,120);
+  if(peak) density.forEach((d,i)=>{
+    const t=Math.sqrt(d/peak);pixels.data.set([Math.round(247-66*t),Math.round(179-133*t),Math.round(55+18*t),Math.round(220*t)],i*4);
+  });
+  ctx.putImageData(pixels,0,0);return layer;
+}
+function renderHeatmap({day,bins,total}) {
+  const canvas=document.getElementById('out'),c=canvas.getContext('2d');
+  const seed=Number(day.replaceAll('-','')),offset=dailyIndex(seed);
+  const figure=makeRound(woodenShapes[cycle(offset,woodenShapes.length)],'balance',seed,offset);
+  c.fillStyle='#faf8ef';c.fillRect(0,0,1040,750);c.fillStyle='#293027';c.font='bold 34px Georgia';c.fillText('Op Gevoel · In balans',30,46);
+  c.font='22px sans-serif';c.fillText(day.split('-').reverse().join('-')+'  ·  '+figure.name+'  ·  '+total.toLocaleString('nl-NL')+(total===1?' gok':' gokken'),30,82);
+  c.fillStyle='#c2dfce';c.fillRect(0,105,1040,600);
+  c.save();c.translate(520,405);c.scale(2,2);paint(c,figure);c.restore();
+  c.drawImage(densityLayer(bins),0,105,1040,600);
+  const x=520+2*figure.center.x,y=405+2*figure.center.y;
+  c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fillStyle='white';c.fill();c.strokeStyle='#25382a';c.lineWidth=3;c.stroke();
+  c.fillStyle='#293027';c.font='19px sans-serif';c.fillText('Witte stip: het zwaartepunt. Donkerrood: hier lagen de meeste gokken.',30,735);return canvas;
+}
+const file=document.getElementById('file'),image=document.getElementById('out'),link=document.getElementById('png'),status=document.getElementById('status');
+file.addEventListener('change',async()=>{
+  const chosen=file.files[0];image.hidden=link.hidden=true;status.textContent='';if(!chosen)return;
+  try{const data=parseGrid(await chosen.text());if(file.files[0]!==chosen)return;if(!data.total){status.textContent='Dit dagtabblad bevat nog geen bevestigde gokken.';return;}
+    renderHeatmap(data);link.download='in-balans-'+data.day+'.png';link.href=image.toDataURL('image/png');image.hidden=link.hidden=false;
+  }catch(error){status.textContent=error.message;}
+});
+</script></body></html>
