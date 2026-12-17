@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#faf8ef">
   <title>Op Gevoel · het dagelijkse schattingsspel</title>
   <meta name="description" content="Elke dag vijf nieuwe schattingen. Speel op gevoel en deel je scorekaart.">
-  <meta property="og:title" content="Op Gevoel · het dagelijkse schattingsspel">
-  <meta property="og:description" content="Elke dag vijf nieuwe schattingen. Speel op gevoel en deel je scorekaart.">
+  <meta property="og:title" content="Op Gevoel">
+  <meta property="og:description" content="Vijf schattingen per dag.">
   <meta property="og:url" content="https://elmoxx.github.io/op-gevoel/">
   <link rel="canonical" href="https://elmoxx.github.io/op-gevoel/">
   <meta property="og:type" content="website">
@@ -76,6 +76,8 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 }
 #weight-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.88rem}
 #weight-sources a{color:#335744;text-underline-offset:2px}
+#preview-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;padding:9px 13px;border-left:3px solid #d66148;background:#f7e6d3;font-size:.9rem}
+#back-today{color:#34513f;text-underline-offset:3px}
 #open-result{display:block;width:calc(100% - 32px);margin:0 16px 15px;border:1px solid #879786;border-radius:8px;padding:10px;background:#e8efdf;font-weight:700}
 
 #score-image{display:block;width:100%;height:auto;border:1px solid #b9bfaf;border-radius:10px;margin-bottom:16px}
@@ -98,6 +100,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 <main class="wrap">
   <div class="layout">
     <section class="play" aria-labelledby="heading">
+      <div id="preview-note" hidden><strong>Testversie voor morgen</strong><a id="back-today" href="./">Naar het spel van vandaag</a></div>
       <div class="eyebrow"><span class="live-dot"></span><span id="round-text"></span><span class="dash"></span><time id="game-date"></time></div>
       <h1 id="heading">Eerlijk delen</h1>
       <p class="instruction" id="instruction"></p>
@@ -606,8 +609,11 @@ const amsterdam = { timeZone: 'Europe/Amsterdam' };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const publicURL = document.querySelector('link[rel="canonical"]').href;
 const dayFormat = new Intl.DateTimeFormat('sv-SE', amsterdam);
-const day = dayFormat.format(new Date());
+const today = dayFormat.format(new Date());
 const openedURL = new URL(location.href);
+const preview = openedURL.searchParams.get('test') === 'morgen';
+// Start at noon on the Amsterdam calendar date, including on clock-change days.
+const day = preview ? dayFormat.format(Date.parse(today+'T12:00:00Z') + 86400000) : today;
 if (/^https?:$/.test(location.protocol) && (openedURL.searchParams.has('d') || openedURL.searchParams.has('s'))) {
   openedURL.searchParams.delete('d');
   openedURL.searchParams.delete('s');
@@ -619,7 +625,7 @@ function dailyIndex(seed){
   return (Date.UTC(y,m-1,d)-Date.UTC(2026,11,17))/86400000;
 }
 function cycle(n,length){return ((n%length)+length)%length;}
-const prefix = 'op-gevoel-v1-' + day + '-';
+const prefix = (preview ? 'op-gevoel-test-v1-' : 'op-gevoel-v1-') + day + '-';
 const ink = '#293027';
 function random(seed) {
   let state = seed >>> 0;
@@ -1051,6 +1057,10 @@ function draw(){
   }
 }
 const dateLong=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'long'}).format(new Date(day+'T12:00:00Z'));
+if(preview){
+  $('preview-note').hidden=false;
+  $('back-today').href=publicURL;
+}
 $('game-date').textContent=dateLong;
 $('game-date').dateTime=day;
 function drawNav(){
@@ -1371,10 +1381,11 @@ function summary(){
   if(!states.every(s=>s.locked))return;
   const scores=states.map((s,i)=>result(rounds[i],s).score);
   const total=scores.reduce((a,b)=>a+b,0);
-  const date=dateLong+' '+day.slice(0,4);
+  const date=(preview?'Test · ':'')+dateLong+' '+day.slice(0,4);
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
-  const text=['Op Gevoel · '+date,'Mijn score: '+nl(total)+' / 5.000','',
-    ...lines.map((line,i)=>shareIcons[i]+' '+line),'',publicURL].join('\n');
+  const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
+  const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · '+nl(total)+'/5.000',
+    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="840" height="874">'+
@@ -1422,7 +1433,7 @@ window.addEventListener('storage',e=>{
   if(e.key===null||e.key.startsWith(prefix)){rounds.forEach((_,i)=>states[i]=read(i));selectRound(index);}
 });
 function checkDay(){
-  if(dayFormat.format(new Date())!==day)location.reload();
+  if(dayFormat.format(new Date())!==today)location.reload();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
 window.addEventListener('pageshow',checkDay);
