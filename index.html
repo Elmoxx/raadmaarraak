@@ -2,6 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8ef">
   <title>Op Gevoel · het dagelijkse schattingsspel</title>
@@ -155,7 +156,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
       <nav id="rounds" aria-label="Kies een ronde"></nav>
       <div class="total"><span>Dagtotaal</span><div><strong id="total">0</strong><small> / 5.000</small></div></div>
       <button id="open-result" hidden>Deel je uitslag</button>
-      <footer class="score-footer"><a id="about-link" href="over.html">Over Op Gevoel</a></footer>
+      <footer class="score-footer"><a id="about-link" href="over.html">Over Op Gevoel en privacy</a></footer>
     </aside>
   </div>
 </main>
@@ -1188,6 +1189,7 @@ function selectRound(i,scroll=false){
   if(drag && board.hasPointerCapture(drag.id))board.releasePointerCapture(drag.id);
   contacts.clear();multiTouch=false;pinch=null;drag=null;cutLabels=null;
   cancelAnimationFrame(animationId);animation=1;index=i;positionView(1,0,0);render();
+  countRoundView();
   if(scroll && window.innerWidth<=720)document.querySelector('.play').scrollIntoView({block:'start'});
 }
 function coordinate(e){
@@ -1327,9 +1329,81 @@ $('estimate-less').addEventListener('click',()=>setEstimate(states[index].value-
 $('estimate-more').addEventListener('click',()=>setEstimate(states[index].value+1));
 $('turn-left').addEventListener('click',()=>turnJar(-1));
 $('turn-right').addEventListener('click',()=>turnJar(1));
+const measurementId = 'G-WB91RPWCDS';
+const statsPreferenceKey = 'op-gevoel-statistiek-uit';
+const measurementTest = openedURL.searchParams.get('meetproef') === '1';
+const statsDayKey = 'op-gevoel-statistiek-dag' + (measurementTest ? '-proef' : '');
+let tagStarted = false;
+
+function statsEnabled() {
+  try {
+    return !preview && location.origin === new URL(publicURL).origin &&
+      localStorage.getItem(statsPreferenceKey) !== '1' && today === dayFormat.format(new Date());
+  } catch { return false; }
+}
+function googleTag() { window.dataLayer.push(arguments); }
+function syncStats() {
+  const enabled = statsEnabled();
+  window['ga-disable-' + measurementId] = !enabled;
+  if (!enabled || tagStarted) return;
+  tagStarted = true;
+  window.dataLayer = window.dataLayer || [];
+  googleTag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+  googleTag('js', new Date());
+  googleTag('config', measurementId, {
+    allow_google_signals:false, allow_ad_personalization_signals:false, ads_data_redaction:true,
+    cookie_domain:'none', cookie_path:new URL(publicURL).pathname, cookie_prefix:'opgevoel',
+    cookie_expires:86400, cookie_update:false, cookie_flags:'SameSite=Lax;Secure',
+    page_location:publicURL, page_referrer:'', ignore_referrer:true, send_page_view:!measurementTest
+  });
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.referrerPolicy = 'no-referrer';
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+  document.head.appendChild(tag);
+}
+function countEvent(name, params = {}, mark = name) {
+  if (!tagStarted || !statsEnabled()) return;
+  const record = () => {
+    if (!statsEnabled()) return;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(statsDayKey)); } catch {}
+    const marks = saved?.day === day && Array.isArray(saved.marks) ? saved.marks : [];
+    if (marks.includes(mark)) return;
+    try { localStorage.setItem(statsDayKey, JSON.stringify({day, marks:[...marks,mark]})); } catch { return; }
+    if (measurementTest) googleTag('event','technische_controle',{send_to:measurementId,controle_actie:name});
+    else googleTag('event',name,{send_to:measurementId,game_day:day,...params});
+  };
+  if (navigator.locks) navigator.locks.request(statsDayKey, record).catch(()=>{});
+  else record();
+}
+function countRoundView() {
+  countEvent('ronde_geopend', {round_name:gameName(rounds[index])}, 'open-' + index);
+}
+function countGuess(round, state) {
+  const outcome = result(round,state);
+  const params = {round_name:gameName(round), round_guesses:1, score_value:outcome.score, score_sum:outcome.score};
+  if (round.mode === 'cut' || isEstimate(round)) {
+    params.guess_value = round.mode === 'cut' ? outcome.smallerTenths : state.value;
+    params.target_value = round.mode === 'cut' ? 500 : round.target;
+    params.guess_direction = params.guess_value === params.target_value ? 'precies' : params.guess_value > params.target_value ? 'te hoog' : 'te laag';
+  }
+  countEvent('spel_gestart', {daily_players:1});
+  countEvent('ronde_bevestigd', params, 'gok-' + round.mode);
+  if (states.every(s=>s.locked)) {
+    const total = states.reduce((sum,s,i)=>sum + result(rounds[i],s).score,0);
+    countEvent('dagspel_voltooid', {daily_finishes:1, score_value:total, score_sum:total});
+  }
+}
+function resumeStats() {
+  syncStats();
+  countEvent('dagbezoek', {daily_visitors:1});
+  countRoundView();
+}
 function reveal(){
   const s=states[index],r=rounds[index];
   s.locked=true;save();
+  countGuess(r,s);
   if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
   cancelAnimationFrame(animationId);
   animation=0;render();
@@ -1424,6 +1498,7 @@ function summary(){
   image.alt=['Op Gevoel, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
   image.src=card.toDataURL('image/png');
   download.href=image.src;
+  download.addEventListener('click',()=>countEvent('scorekaart_download'));
   download.download='op-gevoel-'+day+'.png';
   const copyImage=$('copy-image');
   copyImage.hidden=!(navigator.clipboard?.write && window.ClipboardItem);
@@ -1432,6 +1507,7 @@ function summary(){
     try{
       const png=new Promise((resolve,reject)=>card.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')), 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+      countEvent('scorekaart_gekopieerd');
       status.textContent='Scorekaart gekopieerd. Je kunt de afbeelding nu plakken.';
     }catch{
       download.hidden=false;
@@ -1439,7 +1515,7 @@ function summary(){
     }
   });
   $('copy-result').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(text);status.textContent='Uitslag en link gekopieerd.';}
+    try{await navigator.clipboard.writeText(text);countEvent('uitslag_gekopieerd');status.textContent='Uitslag en link gekopieerd.';}
     catch{
       const field=$('manual-copy');field.hidden=false;field.value=text;field.focus();field.select();
       status.textContent='Kopieer de geselecteerde uitslag met link.';
@@ -1458,19 +1534,27 @@ $('action').addEventListener('click',()=>{
   summary();
 });
 window.addEventListener('storage',e=>{
+  if(e.key===null||e.key===statsPreferenceKey)resumeStats();
   if(e.key===null||e.key.startsWith(prefix)){rounds.forEach((_,i)=>states[i]=read(i));selectRound(index);}
 });
 function checkDay(){
   if(dayFormat.format(new Date())!==today)location.reload();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay();});
-window.addEventListener('pageshow',checkDay);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){checkDay();return;}
+  const completed = states.filter(s=>s.locked).length;
+  if(completed>0 && completed<rounds.length) {
+    countEvent('spel_gepauzeerd',{afgeronde_rondes:completed,round_name:gameName(rounds[index])},'pauze-'+completed);
+  }
+});
+window.addEventListener('pageshow',()=>{checkDay();resumeStats();});
 function checkAtMinuteBoundary(){
   setTimeout(()=>{checkDay();checkAtMinuteBoundary();},60050-Date.now()%60000);
 }
 checkAtMinuteBoundary();
 new ResizeObserver(fit).observe(board);
 render();fit();
+resumeStats();
 
 </script>
 </body></html>

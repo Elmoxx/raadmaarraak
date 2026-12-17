@@ -54,7 +54,9 @@
 
     <section id="statistieken">
       <h2>Spelstatistieken</h2>
-      <p>Op Gevoel verstuurt op dit moment geen spelstatistieken. Je kunt hier alvast aangeven of je bezoeken, gokken en scores straks mogen meetellen. Je keuze geldt voor deze browser.</p>
+      <p>Met Google Analytics 4 tellen we hoeveel browsers het dagspel bezoeken, hoeveel een eerste gok doen en hoeveel alle vijf rondes afmaken. Als je een lopend spel naar de achtergrond verplaatst, tellen we ook hoeveel rondes dan af zijn. We meten per ronde de score, de geschatte en juiste waarde en of de gok te hoog of te laag was. Bij In balans meten we alleen de ronde en de score. We tellen ook het kopiëren en downloaden van de uitslag. Zo kunnen we bijvoorbeeld delen welk percentage de knikkerpot overschatte.</p>
+      <p>De meting staat standaard aan. Google ontvangt de spelmetingen rechtstreeks vanuit je browser en verwerkt daarbij technische gegevens, zoals je IP-adres. Een cookie met een willekeurig browsernummer is ingesteld op één dag. We gebruiken geen namen, accounts of advertentiepersonalisatie. De test voor morgen is uitgesloten. <a href="https://support.google.com/analytics/answer/12017362?hl=nl">Meer over de verwerking door Google</a>.</p>
+      <p>Zet de meting hieronder uit als je je spel niet wilt laten meetellen. Je keuze blijft bewaard in deze browser. Je scores en het spel werken ook met de meting uit.</p>
       <label class="preference"><input type="checkbox" id="stats-enabled" disabled> Mijn spel laten meetellen</label>
       <div id="stats-status" role="status"></div>
     </section>
@@ -87,7 +89,16 @@
     statsEnabled.addEventListener('change', () => {
       try {
         if (statsEnabled.checked) localStorage.removeItem(statsKey);
-        else localStorage.setItem(statsKey, '1');
+        else {
+          localStorage.setItem(statsKey, '1');
+          const path = new URL('.', location.href).pathname;
+          for (const cookie of document.cookie.split(';')) {
+            const name = cookie.trim().split('=')[0];
+            if (name.startsWith('opgevoel_')) {
+              document.cookie = name + '=; Max-Age=0; Path=' + path + '; SameSite=Lax; Secure';
+            }
+          }
+        }
         statsStatus.textContent = 'Je voorkeur is opgeslagen.';
       } catch {
         showStatsPreference();
