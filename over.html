@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8ef">
-  <meta name="description" content="Over Op Gevoel, het dagelijkse schattingsspel van Elmar Jansen.">
-  <title>Over Op Gevoel</title>
+  <meta name="description" content="Over Raad maar raak, het dagelijkse schattingsspel van Elmar Jansen.">
+  <title>Over Raad maar raak</title>
   <link rel="icon" href="apple-touch-icon.png" type="image/png">
   <style>
     :root {
@@ -41,7 +41,7 @@
 </head>
 <body>
   <main>
-    <h1>Over Op Gevoel</h1>
+    <h1>Over Raad maar raak</h1>
     <p>Hoeveel knikkers zitten er in de pot? Waar ligt het zwaartepunt? Elke dag krijgt iedereen dezelfde vijf schattingen. Hoe dichter je erbij zit, hoe meer punten je verdient. Na afloop kun je je scorekaart delen.</p>
     <p>Gemaakt door <a href="https://www.linkedin.com/in/elmarjjansen/">Elmar Jansen</a>.</p>
 
@@ -94,7 +94,7 @@
           const path = new URL('.', location.href).pathname;
           for (const cookie of document.cookie.split(';')) {
             const name = cookie.trim().split('=')[0];
-            if (name.startsWith('opgevoel_')) {
+            if (name.startsWith('raadmaarraak_')) {
               document.cookie = name + '=; Max-Age=0; Path=' + path + '; SameSite=Lax; Secure';
             }
             if (name === '_ga_WB91RPWCDS') {
@@ -109,7 +109,7 @@
       }
     });
     document.getElementById('erase').addEventListener('click', () => {
-      if (!confirm('Wil je je antwoorden en scores van Op Gevoel op dit apparaat wissen?')) return;
+      if (!confirm('Wil je je antwoorden en scores van Raad maar raak op dit apparaat wissen?')) return;
       const status = document.getElementById('status');
       try {
         for (const key of Object.keys(localStorage)) {

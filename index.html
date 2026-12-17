@@ -5,23 +5,23 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8ef">
-  <title>Op Gevoel · het dagelijkse schattingsspel</title>
-  <meta name="description" content="Elke dag vijf nieuwe schattingen. Speel op gevoel en deel je scorekaart.">
-  <meta property="og:title" content="Op Gevoel">
-  <meta property="og:description" content="Vijf schattingen per dag.">
-  <meta property="og:url" content="https://elmoxx.github.io/op-gevoel/">
+  <title>Raad maar raak · het dagelijkse schattingsspel</title>
+  <meta name="description" content="Elke dag vijf schattingen. Hoe dicht zit jij erbij? Speel mee en deel je scorekaart.">
+  <meta property="og:title" content="Raad maar raak">
+  <meta property="og:description" content="Elke dag vijf schattingen. Hoe dicht zit jij erbij?">
+  <meta property="og:url" content="https://elmoxx.github.io/raadmaarraak/">
   <meta name="twitter:card" content="summary">
-  <link rel="canonical" href="https://elmoxx.github.io/op-gevoel/">
+  <link rel="canonical" href="https://elmoxx.github.io/raadmaarraak/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="nl_NL">
-  <link rel="icon" type="image/png" sizes="180x180" href="https://elmoxx.github.io/op-gevoel/apple-touch-icon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="https://elmoxx.github.io/op-gevoel/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="https://elmoxx.github.io/raadmaarraak/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://elmoxx.github.io/raadmaarraak/apple-touch-icon.png">
   <style>
 :root{--ink:#252d26;--muted:#586259;--paper:#faf8ef;--accent:#fa7058;--line:#c6c7b9;font-family:"Avenir Next",Avenir,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background-image:radial-gradient(#79784613 .65px,transparent .8px);background-size:5px 5px}
 button{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,canvas:focus-visible{outline:3px solid #005872;outline-offset:3px}button:disabled{opacity:.55;cursor:default}
 .wrap{width:min(1120px,calc(100% - 80px));margin:auto}header{border-bottom:1px solid #b8bbae;background:var(--paper)}.top{height:81px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-family:"Arial Rounded MT Bold","Avenir Next",Arial,sans-serif;letter-spacing:-1.6px;font-weight:900;font-size:30px;display:flex;align-items:center}.brand span{color:#d54b37}.brandmark{display:inline-block;width:36px;height:36px;margin-right:11px;transform:rotate(-26deg);background:linear-gradient(to bottom,var(--ink) 44%,transparent 44% 56%,var(--accent) 56%);border-radius:50%}
+.brand{font-family:"Arial Rounded MT Bold","Avenir Next",Arial,sans-serif;letter-spacing:-1.6px;font-weight:900;font-size:30px;display:flex;align-items:center}.brand span{color:#d54b37}.brandmark{width:50px;height:50px;flex:none;margin-right:9px;border-radius:12px}
 .rules-link{background:none;border:0;display:flex;gap:8px;align-items:center;font-size:.95rem;font-weight:650;padding:10px 0 10px 12px}.rules-link span{display:grid;place-items:center;border:1.6px solid currentColor;width:19px;height:19px;border-radius:50%;font:700 13px/1 Arial}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:38px;align-items:start;padding:44px 0 52px}
 .eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 .77rem/1.3 ui-monospace,"SFMono-Regular",Consolas,monospace;text-transform:uppercase;letter-spacing:.07em;color:#435249}.live-dot{width:9px;height:9px;border-radius:50%;background:#df5542}.dash{width:22px;border-top:1px solid #8e958b}.eyebrow time{font-weight:550}
@@ -39,7 +39,7 @@ h1{font-size:clamp(3.2rem,6.1vw,5.15rem);line-height:1.05;letter-spacing:-.069em
 dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding:0;width:min(420px,calc(100% - 32px));background:var(--paper);box-shadow:4px 5px 0 #252d26}dialog::backdrop{background:#1b211bd0}.dialog-body{padding:29px;position:relative}.close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:26px;width:36px;height:36px}.dialog-body h2{font-size:2rem;letter-spacing:-.06em;margin-bottom:16px;margin-right:22px}.dialog-body p{line-height:1.5;margin:12px 0}.dialog-body .primary{margin-top:10px}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
 @media(min-width:1450px){.layout{padding-top:60px}}
 @media(max-width:900px){.wrap{width:calc(100% - 40px)}.layout{gap:20px;grid-template-columns:minmax(0,1fr) 235px}.score-head{padding-inline:13px}.round{gap:5px}.mini{width:38px}.controlbar{padding:12px}.instruction{min-height:3em}}
-@media(max-width:720px){.wrap{width:calc(100% - 32px);max-width:570px}.top{height:61px}.brand{font-size:26px}.brandmark{width:28px;height:28px;margin-right:8px}.layout{display:block;padding:24px 0 32px}.eyebrow{font-size:.72rem;gap:8px}h1{font-size:clamp(2.85rem,10vw,3.8rem);margin:9px 0 6px}.instruction{min-height:0;font-size:1rem;margin-bottom:14px}#board{aspect-ratio:1.36}.object-label{left:15px;top:14px}.controlbar{min-height:69px}.scorecard{margin-top:24px}.score-head{padding:12px 15px}.score-head h2{font-size:1.28rem}.scorecard nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}.round{flex-direction:column;justify-content:center;gap:0;min-height:58px;padding:4px 0}.round .names{display:none}.round-status{margin:0;font-size:.75rem;min-height:16px;display:grid;place-items:center}.mini{width:39px;height:29px}.total{padding:7px 0 9px}.total strong{font-size:1.45rem}.point-controls button{width:38px;height:38px}.primary{padding:11px 16px}.controlbar #feedback small{font-size:.82rem}}
+@media(max-width:720px){.wrap{width:calc(100% - 32px);max-width:570px}.top{height:61px}.brand{font-size:26px}.brandmark{width:38px;height:38px;margin-right:6px;border-radius:9px}.layout{display:block;padding:24px 0 32px}.eyebrow{font-size:.72rem;gap:8px}h1{font-size:clamp(2.85rem,10vw,3.8rem);margin:9px 0 6px}.instruction{min-height:0;font-size:1rem;margin-bottom:14px}#board{aspect-ratio:1.36}.object-label{left:15px;top:14px}.controlbar{min-height:69px}.scorecard{margin-top:24px}.score-head{padding:12px 15px}.score-head h2{font-size:1.28rem}.scorecard nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}.round{flex-direction:column;justify-content:center;gap:0;min-height:58px;padding:4px 0}.round .names{display:none}.round-status{margin:0;font-size:.75rem;min-height:16px;display:grid;place-items:center}.mini{width:39px;height:29px}.total{padding:7px 0 9px}.total strong{font-size:1.45rem}.point-controls button{width:38px;height:38px}.primary{padding:11px 16px}.controlbar #feedback small{font-size:.82rem}}
 @media(max-width:365px){.wrap{width:calc(100% - 20px)}.point-controls{gap:4px}.controlbar{padding:10px 8px;gap:6px}.primary{padding-inline:12px}.eyebrow{letter-spacing:0}}
 #zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px 4px 20px;border-top:1.5px solid var(--ink);background:#eff4e9;color:#3e5144}
 #zoom-hint{font-weight:600;font-size:.88rem}
@@ -100,7 +100,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 </head>
 <body>
 <header><div class="top wrap">
-  <div class="brand"><i class="brandmark" aria-hidden="true"></i>Op Gevoel<span>.</span></div>
+  <div class="brand"><img class="brandmark" width="50" height="50" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAADAFBMVEX78dH78dD99d346r357cX78M788tT78dL78M/99dz99Nr88tP889b889f57MP67sj678v57ML67sn88tX678wpOzL57cb99Nn+9uD78M399Nv57MT889j568H467/+9t/+9+L67cf678r99dv99t7+9+P46r799d767sf+9+E3TUD67sr468D7iWj67cb57cT568D7imk+VUX7h2b9j2z++OT/+OU7UUP778399t/89NhAV0fs37n4eVv+9uH8jWtDWkn9kW76hWU8UkQ5T0E5UEIwRjz5gGH/+OY9U0T78ND6g2P6hGT5gWIvRDs1Sz/4fl/4e1357MH4fV5FXEozST4tQzr889X778woPTb3eFo2TED89NlHX0z5f2AsQTns4L32dFf3dlkqPDM0Sj78jGorPTMeMCpCWUgrQDgySD39k3Ds37v//fP/+eg+VEX+9+T+lHGXqZFAVkYhNCwkNy/+lnPs3rf8jWwyQzkqPzcyRz0vQDb/wqM0Sj8zSDwnOTEvPTTs4Lv9km9BWEg2TD9DWUjs5ch+hHLu4b41PjT/sZE+TUPo4cMuQjj+nntDUkY2Rjvy6MZaZVf4677368Y7S0D+mHb+pIJMQzc4SD5IVkv/uJhVYVP/wqI8PzXl3b54f22Tl4HRzbLz6su6uaDNyKzY0rX/vJ2wr5VpcmFPXE9GQzdrd2Xw5L/z58CpqpNfTT6Fi3j37c7f2bz579CZnIilpo/v4ruLkHv47Mh0fGvuc1eys57Z1Lv36sOAkn2+eV5weGdkbV1WbFl5i3dgalyeoIqhoo1eaVrHxKrx6s+Gl4Tg17X+q4r/wKHUzKu+vKN5W0lPZlPCwKaGV0WkpIn37Mveh2dug26mYErRfmFaSjyhbVVpVEQ+RDj4k3CIYU1KYU7fdlq0bVTie16TW0jKa1JnUEDYbVJQSz347czzkG+rcVjpjGv17dNeb2HCxry9Zk6aaFGRZ1H58NePo4v7+e/r6+HwjGvrgGH19OuZoZjh4dfyfmDzh2eEyljdAAAACXBIWXMAACxLAAAsSwGlPZapAAATN0lEQVR4nNWceVwUZ5rH39qEqd5lxqjr48wsmo3GNVmI4znrJMGkIUYnqKAR3eCkdbG0RoOsQ6tomzYO6k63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">Raad maar raak<span>.</span></div>
   <button class="rules-link" id="rules"><span aria-hidden="true">?</span> Spelregels</button>
 </div></header>
 <main class="wrap">
@@ -156,7 +156,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
       <nav id="rounds" aria-label="Kies een ronde"></nav>
       <div class="total"><span>Dagtotaal</span><div><strong id="total">0</strong><small> / 5.000</small></div></div>
       <button id="open-result" hidden>Deel je uitslag</button>
-      <footer class="score-footer"><a id="about-link" href="over.html">Over Op Gevoel en privacy</a></footer>
+      <footer class="score-footer"><a id="about-link" href="over.html">Over Raad maar raak en privacy</a></footer>
     </aside>
   </div>
 </main>
@@ -642,6 +642,7 @@ function dailyIndex(seed){
   return (Date.UTC(y,m-1,d)-Date.UTC(2026,11,17))/86400000;
 }
 function cycle(n,length){return ((n%length)+length)%length;}
+// Existing players share these storage keys with the original GitHub Pages URL.
 const prefix = (preview ? 'op-gevoel-test-v1-' : 'op-gevoel-v1-') + day + '-';
 // Keep only today's game and the separate preview for tomorrow on this device.
 try {
@@ -1351,7 +1352,7 @@ function syncStats() {
   googleTag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
   const settings = {
     allow_google_signals:false, allow_ad_personalization_signals:false, ads_data_redaction:true,
-    cookie_domain:'none', cookie_path:new URL(publicURL).pathname, cookie_prefix:'opgevoel',
+    cookie_domain:'none', cookie_path:new URL(publicURL).pathname, cookie_prefix:'raadmaarraak',
     cookie_expires:86400, cookie_update:false, cookie_flags:'SameSite=Lax;Secure',
     page_location:publicURL, page_referrer:'', ignore_referrer:true, send_page_view:!measurementTest
   };
@@ -1452,18 +1453,17 @@ function drawScorecard(scores,total,date){
     ctx.textAlign=align;
     ctx.fillText(text,x,y);
   }
-  ctx.save();
-  ctx.translate(39,37);
-  ctx.rotate(-Math.PI/7);
-  for(const [color,y,angle] of [[ink,-2,Math.PI],['#fa7058',2,0]]){
-    ctx.fillStyle=color;
+  const logo = document.querySelector('.brandmark');
+  if (logo.naturalWidth) {
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(0,y,14,angle,angle+Math.PI);
-    ctx.fill();
+    ctx.roundRect(16, 13, 46, 46, 10);
+    ctx.clip();
+    ctx.drawImage(logo, 16, 13, 46, 46);
+    ctx.restore();
   }
-  ctx.restore();
-  write('Op Gevoel',63,46,'bold 28px Arial');
-  write(date,396,43,'15px Arial','#536154','right');
+  write('Raad maar raak',72,36,'bold 26px Arial');
+  write(date,72,57,'15px Arial','#536154');
 
   const icons=document.querySelectorAll('#rounds .mini');
   rounds.forEach((round,i)=>{
@@ -1488,7 +1488,7 @@ function summary(){
   const date=(preview?'Test · ':'')+dateLong+' '+day.slice(0,4);
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
-  const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
+  const text=['Raad maar raak · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
     scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL+'vandaag/'].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
@@ -1497,11 +1497,11 @@ function summary(){
     '<button id="copy-image">Kopieer scorekaart als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
     '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
   const image=$('score-image'),download=$('save-image'),status=$('copy-status');
-  image.alt=['Op Gevoel, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
+  image.alt=['Raad maar raak, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
   image.src=card.toDataURL('image/png');
   download.href=image.src;
   download.addEventListener('click',()=>countEvent('scorekaart_download'));
-  download.download='op-gevoel-'+day+'.png';
+  download.download='raadmaarraak-'+day+'.png';
   const copyImage=$('copy-image');
   copyImage.hidden=!(navigator.clipboard?.write && window.ClipboardItem);
   download.hidden=!copyImage.hidden;

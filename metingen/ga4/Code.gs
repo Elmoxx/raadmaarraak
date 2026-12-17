@@ -1,4 +1,4 @@
-// Anonymous collector for the Op Gevoel GA4 property. No Sheets or Drive access.
+// Anonymous collector for the Raad maar raak GA4 property. No Sheets or Drive access.
 const GA_STREAM = 'G-WB91RPWCDS';
 const GA_ENDPOINT = 'https://region1.google-analytics.com';
 const GA_ZONE = 'Europe/Amsterdam';
@@ -7,7 +7,7 @@ const SIMPLE = {visit:['dagbezoek','daily_visitors'], player:['spel_gestart','da
 function json(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
 function dayNow() { return Utilities.formatDate(new Date(), GA_ZONE, 'yyyy-MM-dd'); }
 function doGet(e) {
-  if (!e || e.parameter.action !== 'ticket') return json({service:'Op Gevoel GA4',version:1});
+  if (!e || e.parameter.action !== 'ticket') return json({service:'Raad maar raak GA4',version:1});
   const lock=LockService.getScriptLock();if(!lock.tryLock(4000))return json({busy:true});
   try {
     const cache=CacheService.getScriptCache(),minute='issued-'+Math.floor(Date.now()/60000);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heatmap maken · Op Gevoel</title><style>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heatmap maken · Raad maar raak</title><style>
 :root{color:#283127;background:#faf8ef;font:1rem/1.5 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:2rem 1rem}h1{font:700 clamp(2rem,7vw,3.8rem)/1.1 Georgia,serif;letter-spacing:-.05em;margin:.2rem 0}label{display:block;font-weight:650}input{display:block;margin:.5rem 0 1rem;max-width:100%;font:inherit}canvas{display:block;width:100%;height:auto;border-radius:12px}a{color:#23523a;font-weight:650}p{max-width:64ch}[hidden]{display:none}
 </style></head><body><main><h1>Heatmap van In balans</h1><p>Download in je telbestand het tabblad van één speeldag als CSV. Kies het bestand hieronder. Je browser maakt de afbeelding op je eigen apparaat.</p><label for="file">CSV van de speeldag</label><input id="file" type="file" accept=".csv,text/csv"><p id="status" role="status"></p><canvas id="out" width="1040" height="750" hidden aria-label="Heatmap met de dagfiguur en het echte zwaartepunt"></canvas><p><a id="png" hidden>Download de heatmap als PNG</a></p></main><script src="balans-1.js"></script><script>
 'use strict';
@@ -42,7 +42,7 @@ function renderHeatmap({day,bins,total}) {
   const canvas=document.getElementById('out'),c=canvas.getContext('2d');
   const seed=Number(day.replaceAll('-','')),offset=dailyIndex(seed);
   const figure=makeRound(woodenShapes[cycle(offset,woodenShapes.length)],'balance',seed,offset);
-  c.fillStyle='#faf8ef';c.fillRect(0,0,1040,750);c.fillStyle='#293027';c.font='bold 34px Georgia';c.fillText('Op Gevoel · In balans',30,46);
+  c.fillStyle='#faf8ef';c.fillRect(0,0,1040,750);c.fillStyle='#293027';c.font='bold 34px Georgia';c.fillText('Raad maar raak · In balans',30,46);
   c.font='22px sans-serif';c.fillText(day.split('-').reverse().join('-')+'  ·  '+figure.name+'  ·  '+total.toLocaleString('nl-NL')+(total===1?' gok':' gokken'),30,82);
   c.fillStyle='#c2dfce';c.fillRect(0,105,1040,600);
   c.save();c.translate(520,405);c.scale(2,2);paint(c,figure);c.restore();

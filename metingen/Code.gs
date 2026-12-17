@@ -4,7 +4,7 @@ const GRID = { columns: 208, rows: 120, version: 'balans-1' };
 const ZONE = 'Europe/Amsterdam';
 
 function doGet() {
-  return ContentService.createTextOutput('Op Gevoel · In balans · ' + GRID.version);
+  return ContentService.createTextOutput('Raad maar raak · In balans · ' + GRID.version);
 }
 
 function pointFromRequest(e, today) {
@@ -37,7 +37,7 @@ function daySheet(day) {
   let id = props.getProperty('month-' + month);
   const sheet = {title: day, sheetId: Number(day.slice(-2)), gridProperties: {rowCount: GRID.rows + 1, columnCount: GRID.columns}};
   if (!id) {
-    const book = Sheets.Spreadsheets.create({properties: {title: 'Op Gevoel – In balans – ' + month, timeZone: ZONE}, sheets: [{properties: sheet}]});
+    const book = Sheets.Spreadsheets.create({properties: {title: 'Raad maar raak – In balans – ' + month, timeZone: ZONE}, sheets: [{properties: sheet}]});
     id = book.spreadsheetId;
     props.setProperty('month-' + month, id);
   }
