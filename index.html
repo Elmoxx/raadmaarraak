@@ -92,7 +92,8 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 #manual-copy{margin-top:8px;width:100%;height:100px}
 dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 
-  </style>
+  .game-footer{padding:0 0 2rem}.game-footer a{color:var(--muted);text-underline-offset:.2em;padding-block:.5rem}.game-footer a:focus-visible{outline:3px solid #005872;outline-offset:3px}
+</style>
 </head>
 <body>
 <header><div class="top wrap">
@@ -155,6 +156,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
     </aside>
   </div>
 </main>
+<footer class="wrap game-footer"><a href="/op-gevoel/privacy.html">Privacy &amp; statistieken</a></footer>
 <dialog id="dialog"><div class="dialog-body"><button id="close" class="close" aria-label="Sluiten">×</button><h2 id="dialog-title"></h2><div id="dialog-content"></div></div></dialog>
 <script>
 'use strict';
@@ -636,6 +638,14 @@ function dailyIndex(seed){
 }
 function cycle(n,length){return ((n%length)+length)%length;}
 const prefix = (preview ? 'op-gevoel-test-v1-' : 'op-gevoel-v1-') + day + '-';
+// Keep only today's game and the separate preview for tomorrow on this device.
+try {
+  const tomorrow = dayFormat.format(Date.parse(today+'T12:00:00Z') + 86400000);
+  for (const key of Object.keys(localStorage)) {
+    const stored = /^op-gevoel-(test-)?v1-(\d{4}-\d{2}-\d{2})-/.exec(key);
+    if (stored && stored[2] !== (stored[1] ? tomorrow : today)) localStorage.removeItem(key);
+  }
+} catch { /* Local storage may be disabled. */ }
 const ink = '#293027';
 function random(seed) {
   let state = seed >>> 0;
