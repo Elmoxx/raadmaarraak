@@ -1402,7 +1402,7 @@ function summary(){
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
   const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
-    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL].join('\n');
+    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL+'?speel'].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="840" height="874">'+
