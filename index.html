@@ -204,7 +204,7 @@ function makeEstimates(seed) {
     large,small,pair,target:Math.round(large.grams/small.grams),minimum:1,maximum:140,start:35,unit:small.plural,
     box:{left:-219,right:219,top:-93,bottom:95}};
   scale.prompt='Hoeveel '+small.plural+' wegen ongeveer evenveel als een '+large.label.toLowerCase()+' ('+nl(large.grams)+' g)?';
-  scale.rule='We gebruiken per product een vast referentiegewicht. Het dichtstbijzijnde hele aantal levert 1.000 punten op. Voor elk stuk verschil gaan er 20 punten af, tot een minimum van 0.';
+  scale.rule='We delen de referentiegewichten en ronden af op het dichtstbijzijnde hele aantal. Raad je dat aantal, dan krijg je 1.000 punten. Elke 1% afwijking van dat aantal kost 10 punten. We ronden je score af op hele punten. Bij 100% afwijking of meer krijg je 0 punten.';
   const water=makeWaterRound(random(Math.imul(seed,2246822507)),offset);
   // Retain the original jar sequence so existing same-day marble guesses keep their exact contents.
   const rng=random(Math.imul(seed,2654435761));
@@ -266,11 +266,9 @@ function estimateValue(r,v) {
 }
 function estimateResult(r,s){
   const difference=Math.abs(s.value-r.target);
-  if(r.mode==='jar'){
-    const percentOff=100*difference/r.target;
-    return {score:Math.max(0,Math.round(1000-10*percentOff)),difference,percentOff};
-  }
-  return {score:Math.max(0,1000-difference*(r.mode==='water'?2:20)),difference};
+  if(r.mode==='water')return {score:Math.max(0,1000-2*difference),difference};
+  const percentOff=100*difference/r.target;
+  return {score:Math.max(0,Math.round(1000-10*percentOff)),difference,percentOff};
 }
 function estimateFeedback(r,s){
   const {difference,percentOff}=estimateResult(r,s);
@@ -279,17 +277,17 @@ function estimateFeedback(r,s){
     return {detail:'Jij '+decimal(s.value/10)+'% · water '+actualHeight+'%',
       explanation:'Na het overgieten staat dezelfde hoeveelheid water op '+actualHeight+'% van de hoogte van de vaas rechts. Jouw lijn staat op '+decimal(s.value/10)+'%. Het verschil is '+decimal(difference/10)+' procentpunt. Elk procentpunt kost 20 punten.'+(difference>500?' De score stopt bij 0.':'')};
   }
+  const percent=percentOff.toLocaleString('nl-NL',{maximumFractionDigits:2})+'%';
+  const explanation=difference===0?'Je schatting klopt precies.':
+    'Je gok was '+estimateValue(r,difference)+(s.value>r.target?' te hoog':' te laag')+'. Op '+estimateValue(r,r.target)+' is dat '+percent+' afwijking. '+(percentOff>=100?'Vanaf 100% afwijking krijg je 0 punten.':'Elke 1% kost 10 punten. We ronden je eindscore af op hele punten.');
   if(r.mode==='jar'){
-    const percent=percentOff.toLocaleString('nl-NL',{maximumFractionDigits:2})+'%';
     const counted='Je kunt de '+r.target+' knikkers natellen in '+Math.floor(r.target/10)+' volle rijen van tien'+(r.target%10?' en een laatste rij van '+(r.target%10):'')+'.';
-    const explanation=difference===0?'Je schatting klopt precies.':
-      'Je gok was '+difference+(difference===1?' knikker ':' knikkers ')+(s.value>r.target?'te hoog':'te laag')+'. Op '+r.target+' knikkers is dat '+percent+' afwijking. '+(percentOff>=100?'Vanaf 100% afwijking krijg je 0 punten.':'Elke 1% kost 10 punten. We ronden je eindscore af op hele punten.');
     return {detail:'Jij '+s.value+' · in de pot '+r.target+' · '+percent+' ernaast',explanation:explanation+' '+counted};
   }
   const ratio=r.large.grams/r.small.grams;
   const intro=r.large.basis+' '+r.small.basis+' '+nl(r.large.grams)+' ÷ '+nl(r.small.grams)+' ≈ '+decimal(ratio)+'. Afgerond op hele stuks is dat '+r.target+'.';
-  return {detail:'Jij '+s.value+' · juiste aantal '+r.target,
-    explanation:intro+(difference?' Je zat er '+difference+' naast. Per stuk gaan er 20 punten af.':' Je schatting klopt precies.')+(difference>50?' De score stopt bij 0.':'')};
+  return {detail:'Jij '+s.value+' · juiste aantal '+r.target+' · '+percent+' ernaast',
+    explanation:intro+' '+explanation};
 }
 
 function shape(c,path,fill,edge='#393e33',w=1.6){
