@@ -9,15 +9,12 @@
   <meta property="og:title" content="Op Gevoel">
   <meta property="og:description" content="Vijf schattingen per dag.">
   <meta property="og:url" content="https://elmoxx.github.io/op-gevoel/">
-  <meta property="og:image" content="https://elmoxx.github.io/op-gevoel/deelicoon.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="Het Op Gevoel-logo, een donkergroene en koraalrode helft met een stippellijn ertussen.">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://elmoxx.github.io/op-gevoel/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="nl_NL">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f46a51'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23242d26'/%3E%3Cpath d='M9 49L55 15' stroke='%23f46a51' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="180x180" href="https://elmoxx.github.io/op-gevoel/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://elmoxx.github.io/op-gevoel/apple-touch-icon.png">
   <style>
 :root{--ink:#252d26;--muted:#586259;--paper:#faf8ef;--accent:#fa7058;--line:#c6c7b9;font-family:"Avenir Next",Avenir,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background-image:radial-gradient(#79784613 .65px,transparent .8px);background-size:5px 5px}
@@ -1402,7 +1399,7 @@ function summary(){
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
   const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
-    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL+'?speel'].join('\n');
+    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL+'vandaag/'].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="840" height="874">'+
