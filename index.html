@@ -216,7 +216,7 @@ function makeEstimates(seed) {
     minimum:1,maximum:120,start:35,unit:'knikkers',box:{left:-75,right:75,top:-113,bottom:110}};
   jar.top=Math.min(...marbles.map(m=>m.y))-23;
   jar.prompt='Hoeveel knikkers zitten er in de pot? Draai hem gerust rond voordat je kiest.';
-  jar.rule='Het juiste aantal levert 1.000 punten op. Elke knikker te veel of te weinig kost 20 punten, tot een minimum van 0.';
+  jar.rule='Precies goed levert 1.000 punten op. Elke 1% afwijking van het werkelijke aantal kost 10 punten. Twee knikkers ernaast bij 10 kost dus 200 punten, bij 100 kost het 20 punten. We ronden de score af op hele punten. Bij 100% afwijking of meer krijg je 0 punten.';
   return [scale,water,jar];
 }
 
@@ -266,18 +266,28 @@ function estimateValue(r,v) {
 }
 function estimateResult(r,s){
   const difference=Math.abs(s.value-r.target);
+  if(r.mode==='jar'){
+    const percentOff=100*difference/r.target;
+    return {score:Math.max(0,Math.round(1000-10*percentOff)),difference,percentOff};
+  }
   return {score:Math.max(0,1000-difference*(r.mode==='water'?2:20)),difference};
 }
 function estimateFeedback(r,s){
-  const {difference}=estimateResult(r,s);
+  const {difference,percentOff}=estimateResult(r,s);
   if(r.mode==='water'){
     const actualHeight=decimal(r.target/10);
     return {detail:'Jij '+decimal(s.value/10)+'% · water '+actualHeight+'%',
       explanation:'Na het overgieten staat dezelfde hoeveelheid water op '+actualHeight+'% van de hoogte van de vaas rechts. Jouw lijn staat op '+decimal(s.value/10)+'%. Het verschil is '+decimal(difference/10)+' procentpunt. Elk procentpunt kost 20 punten.'+(difference>500?' De score stopt bij 0.':'')};
   }
-  const ratio=r.mode==='scale'?r.large.grams/r.small.grams:0;
-  const intro=r.mode==='scale'?r.large.basis+' '+r.small.basis+' '+nl(r.large.grams)+' ÷ '+nl(r.small.grams)+' ≈ '+decimal(ratio)+'. Afgerond op hele stuks is dat '+r.target+'.':
-    'Je kunt de '+r.target+' knikkers natellen in '+Math.floor(r.target/10)+' volle rijen van tien'+(r.target%10?' en een laatste rij van '+(r.target%10):'')+'.';
+  if(r.mode==='jar'){
+    const percent=percentOff.toLocaleString('nl-NL',{maximumFractionDigits:2})+'%';
+    const counted='Je kunt de '+r.target+' knikkers natellen in '+Math.floor(r.target/10)+' volle rijen van tien'+(r.target%10?' en een laatste rij van '+(r.target%10):'')+'.';
+    const explanation=difference===0?'Je schatting klopt precies.':
+      'Je gok was '+difference+(difference===1?' knikker ':' knikkers ')+(s.value>r.target?'te hoog':'te laag')+'. Op '+r.target+' knikkers is dat '+percent+' afwijking. '+(percentOff>=100?'Vanaf 100% afwijking krijg je 0 punten.':'Elke 1% kost 10 punten. We ronden je eindscore af op hele punten.');
+    return {detail:'Jij '+s.value+' · in de pot '+r.target+' · '+percent+' ernaast',explanation:explanation+' '+counted};
+  }
+  const ratio=r.large.grams/r.small.grams;
+  const intro=r.large.basis+' '+r.small.basis+' '+nl(r.large.grams)+' ÷ '+nl(r.small.grams)+' ≈ '+decimal(ratio)+'. Afgerond op hele stuks is dat '+r.target+'.';
   return {detail:'Jij '+s.value+' · juiste aantal '+r.target,
     explanation:intro+(difference?' Je zat er '+difference+' naast. Per stuk gaan er 20 punten af.':' Je schatting klopt precies.')+(difference>50?' De score stopt bij 0.':'')};
 }
@@ -1384,7 +1394,7 @@ function summary(){
   const date=(preview?'Test · ':'')+dateLong+' '+day.slice(0,4);
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
-  const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · '+nl(total)+'/5.000',
+  const text=['Op Gevoel · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
     scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
