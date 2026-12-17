@@ -63,6 +63,7 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 #turn-bar{padding-block:4px;background:#f1edf4}.turn-buttons{gap:4px}
 #field[data-mode=jar]~.controlbar,#field[data-mode=water]~.controlbar,#field[data-mode=scale]~.controlbar{justify-content:flex-end}
 #feedback:not([hidden]){margin-right:auto}
+#replay-animation{display:block;min-height:44px;margin:2px 0 -7px;padding:4px 0;border:0;background:transparent;color:#34513f;font-size:.88rem;text-decoration:underline;text-underline-offset:3px;text-align:left}
 @media(max-width:720px){#estimate-controls,#turn-bar{padding-inline:12px}}
 @media(min-width:721px){
   .gamecard.estimating{display:grid;grid-template-columns:minmax(0,1fr) auto}
@@ -133,7 +134,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
         </div>
         <div class="controlbar">
           <div id="editing"><div id="point-controls" class="point-controls"><span>Snijpunt</span><button id="point-a" aria-label="Snijpunt A selecteren">A</button><button id="point-b" aria-label="Snijpunt B selecteren">B</button></div><span id="balance-hint">Tik of klik op het speelvlak.</span></div>
-          <div id="feedback" aria-live="polite" hidden><strong id="points"></strong><small id="detail"></small></div>
+          <div id="feedback" hidden><div aria-live="polite"><strong id="points"></strong><small id="detail"></small></div><button id="replay-animation" hidden>Speel animatie af</button></div>
           <button class="primary" id="action">Dit is ’m</button>
         </div>
       </div>
@@ -346,7 +347,9 @@ function littleWeight(c,pair,x,y,w){
 }
 function drawScale(c,r,s,t){
   const differenceInPieces=s.value-r.large.grams/r.small.grams;
-  const angle=s.locked?clamp(differenceInPieces*.012,-.24,.24)*t:0;
+  const restingAngle=clamp(differenceInPieces*.012,-.24,.24);
+  const rocking=(Math.sign(restingAngle)||1)*.20*Math.sin(t*2.7*Math.PI)*(1-t)**2;
+  const angle=s.locked?restingAngle*(1-(1-t)**3)+rocking:0;
   oval(c,0,87,160,8,0,'#6d4c3522');
   shape(c,new Path2D('M -32 80 L -9 14 Q 0 -4 9 14 L 32 80 Z'),'#779588');
   rounded(c,-45,79,90,10,5,'#4e6d61');
@@ -411,7 +414,8 @@ function makeWaterRound(rng,offset){
   const startLevel=maxStartLevel*(.48+rng()*.50);
   const amount=source.height*vesselVolume(source.profile,startLevel);
   const endLevel=heightForVolume(dest,amount);
-  return {mode:'water',revision:2,title:'Tot de rand',name:'Van glas naar vaas',source,dest,amount,startLevel,endLevel,
+  const spillStart=angleForRemaining(source,amount),spillEnd=angleForRemaining(source,0);
+  return {mode:'water',revision:2,title:'Tot de rand',name:'Van glas naar vaas',source,dest,amount,startLevel,endLevel,spillStart,spillEnd,
     minimum:0,maximum:1000,start:500,target:Math.round(endLevel*1000),box:{left:-197,right:187,top:-105,bottom:112},
     prompt:'Al het water uit het linker glas gaat in de vaas rechts. Waar komt het water te staan? Zet daar je streep.',
     rule:'Beide vormen zijn rond en op dezelfde schaal getekend. Vergelijk hun breedte op verschillende hoogtes. Na het overgieten meten we het verschil tussen jouw streep en het water. Elke 1% van de vaashoogte verschil kost 20 van de 1.000 punten. De score stopt bij 0.'};
@@ -434,12 +438,22 @@ function volumeBelowPlane(glass,angle,planeY){
   }
   return total*glass.height;
 }
+function angleForRemaining(glass,volume){
+  const neck=glass.profile.at(-1).radius;
+  let low=0,high=Math.PI;
+  for(let i=0;i<20;i++){
+    const angle=(low+high)/2,lip=neck*Math.sin(angle)-glass.height*Math.cos(angle);
+    if(volumeBelowPlane(glass,angle,lip)>volume)low=angle;else high=angle;
+  }
+  return high;
+}
 function pourFrame(r,t){
   const src=r.source,dst=r.dest,neck=src.profile.at(-1).radius;
   const easing=x=>x*x*(3-2*x);
-  const returning=t>=.79;
-  const lift=returning?1-easing(clamp((t-.79)/.21,0,1)):easing(Math.min(1,t/.38));
-  const angle=returning?2.85*lift:2.85*easing(clamp((t-.09)/.70,0,1));
+  const returning=t>=.81;
+  const lift=returning?1-easing(clamp((t-.81)/.19,0,1)):easing(Math.min(1,t/.24));
+  const pour=easing(clamp((t-.24)/.57,0,1));
+  const angle=returning?r.spillEnd*lift:r.spillStart*lift+(r.spillEnd-r.spillStart)*pour;
   const startLip=glassLeft+neck;
   const lipX=startLip+(vaseRight-8-startLip)*lift;
   const lipY=glassFloor-src.height+(src.height-dst.height-30)*lift-18*Math.sin(lift*Math.PI);
@@ -488,14 +502,19 @@ function drawWater(c,r,s,t){
   const guess=s.value/1000,guessY=glassFloor-dst.height*guess,actualY=glassFloor-dst.height*frame.destLevel;
   c.save();
   // Pull back during pouring so the bottom of the tipped glass stays in frame.
-  const scale=1-.39*frame.lift;
+  const tallCanvas=c.canvas.height>c.canvas.width*.65;
+  const scale=1-(tallCanvas?.22:.39)*frame.lift;
   c.translate(0,31*frame.lift);c.scale(scale,scale);
   oval(c,glassLeft,glassFloor+4,67,5,0,'#32616d21');oval(c,vaseRight,glassFloor+4,75,5,0,'#32616d21');
   paintGlass(c,dst,vaseRight,glassFloor,0,actualY-glassFloor,frame.received>0);
   if(frame.flow){
     c.beginPath();c.moveTo(frame.lipX,frame.lipY);
     c.bezierCurveTo(frame.lipX+10,frame.lipY+2,vaseRight,frame.lipY+12,vaseRight,actualY);
-    c.strokeStyle='#52a7bb';c.lineWidth=4;c.stroke();
+    c.save();c.lineCap='round';c.strokeStyle='#378aa1';c.lineWidth=6;c.stroke();
+    c.setLineDash([6,12]);c.lineDashOffset=-t*230;c.lineWidth=2;c.strokeStyle='#a5e3eb';c.stroke();
+    c.restore();
+    const ripple=(1-Math.cos(t*Math.PI*18))/2;
+    oval(c,vaseRight,actualY,3+6*ripple,1+ripple,0,'#a5e3eb');
   }
   paintGlass(c,r.source,frame.x,frame.y,frame.angle,frame.plane,frame.remaining>0);
   const w=radiusAt(dst.profile,guess);
@@ -541,8 +560,11 @@ function drawJar(c,r,s,t){
   const phase=s.locked?t:0,angle=(s.angle||0)*Math.PI/180;
   const scale=1.55-.55*phase;c.scale(scale,scale);
   const centerY=(r.top-12+106)/2;
-  const tip=Math.min(1,phase*2.6);
-  const xJar=-148*tip,tilt=1.05*tip;
+  const tipping=Math.min(1,phase*2.6);
+  const tip=tipping*tipping*(3-2*tipping),tilt=1.72*tip;
+  const halfHeight=106-centerY;
+  const extent=halfHeight*Math.abs(Math.sin(tilt))+66*Math.abs(Math.cos(tilt));
+  const xJar=Math.max(-148*tip,-250/scale+extent);
   c.save();c.translate(xJar,0);c.rotate(tilt);c.translate(0,-centerY);jarShell(c,r.top,!s.locked||phase<.08);c.restore();
   const balls=r.marbles.map((m,i)=>{
     const x=m.x*Math.cos(angle)+m.z*Math.sin(angle),depth=m.z*Math.cos(angle)-m.x*Math.sin(angle);
@@ -556,7 +578,7 @@ function drawJar(c,r,s,t){
     return {m,x:exitX+(destX-exitX)*roll,y:exitY+(destY-exitY)*roll-22*Math.sin(roll*Math.PI),depth,radius:11.35-2.85*roll,travel};
   });
   balls.sort((a,b)=>a.depth-b.depth);
-  for(const b of balls)drawMarble(c,b.x,b.y,b.radius,b.m,angle+b.travel*2);
+  for(const b of balls)drawMarble(c,b.x,b.y,b.radius,b.m,angle+b.travel*8);
   if(phase<.99){
     c.save();c.globalAlpha=1-phase;c.translate(xJar,0);c.rotate(tilt);c.translate(0,-centerY);
     stroke(c,-58,r.top+28,-58,78,'#ffffe990',3.3);stroke(c,59,r.top+32,59,61,'#ffffe978',2);
@@ -870,7 +892,7 @@ function positionView(zoom,cx,cy){
   view.cx=clamp(cx,-maxX,maxX);view.cy=clamp(cy,-maxY,maxY);
   $('zoom-reset').textContent=Math.round(view.zoom*100)+'%';
   $('zoom-out').disabled=view.zoom<=zoomSteps[0];$('zoom-in').disabled=view.zoom>=zoomSteps.at(-1);
-  $('zoom-hint').textContent=view.zoom>1?'Sleep om te verschuiven':'Vergroting';
+  $('zoom-hint').textContent=view.zoom<=1?'Vergroting':matchMedia('(pointer: coarse)').matches?'Verschuif met twee vingers':'Sleep om te verschuiven';
 }
 function screenPoint(e){
   const b=board.getBoundingClientRect();
@@ -1010,14 +1032,12 @@ function draw(){
     }else marker(s.p,'',true);
   }
   if(drag && drag.moved && drag.touch && !drag.pan){
-    const p=s.p || (s.active===0?s.a:s.b);
-    const radius=30/view.k, left=view.cx-view.w/(2*view.k), top=view.cy-view.h/(2*view.k);
-    const dx=clamp(p.x,left+radius+2,view.cx+view.w/(2*view.k)-radius-2);
-    const dy=(p.y-top)>radius*3?p.y-radius*2.35:p.y+radius*2.35;
-    c.save();c.beginPath();c.arc(dx,dy,radius,0,2*Math.PI);c.fillStyle=r.mode==='cut'?'#f5cf72':'#bcdac7';c.fill();c.clip();
-    c.translate(dx,dy);c.scale(1.9,1.9);c.translate(-p.x,-p.y);drawArt(r);
-    stroke(c,p.x-6,p.y,p.x+6,p.y,ink,1/view.k);stroke(c,p.x,p.y-6,p.x,p.y+6,ink,1/view.k);c.restore();
-    c.beginPath();c.arc(dx,dy,radius,0,2*Math.PI);c.lineWidth=2/view.k;c.strokeStyle=ink;c.stroke();
+    const p=r.mode==='cut'?(s.active===0?s.a:s.b):s.p;
+    c.save();c.translate(p.x,p.y);c.scale(1/view.k,1/view.k);
+    c.beginPath();
+    for(let i=0;i<4;i++){c.moveTo(20,0);c.lineTo(29,0);c.rotate(Math.PI/2);}
+    c.lineCap='round';c.lineWidth=4;c.strokeStyle='#fffdf4';c.stroke();
+    c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.restore();
   }
 }
 const dateLong=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'long'}).format(new Date(day+'T12:00:00Z'));
@@ -1089,6 +1109,7 @@ function render(){
   $('editing').hidden=s.locked||isEstimate(r);$('point-controls').hidden=!cut;$('balance-hint').hidden=!balance;
   $('zoom-bar').hidden=!balance;$('turn-bar').hidden=r.mode!=='jar'||s.locked;
   $('estimate-controls').hidden=!isEstimate(r)||s.locked;
+  $('replay-animation').hidden=!s.locked||!isEstimate(r);
   $('field').parentElement.classList.toggle('estimating',isEstimate(r)&&!s.locked);
   if(isEstimate(r)){
     $('estimate').min=r.minimum;$('estimate').max=r.maximum;
@@ -1160,8 +1181,9 @@ function onDown(e){
   }
   const start=cut?(s.active===0?s.a:s.b):s.p;
   const nearGuess=!cut && start && Math.hypot(start.x-p.x,start.y-p.y)*view.k<20;
-  const pan=!cut && view.zoom>1 && (s.locked || !nearGuess);
-  drag={id:e.pointerId, screen, camera:pt(view.cx,view.cy), pan, offset:hit?pt(start.x-p.x,start.y-p.y):pt(0,0),old,hit,moved:false,touch:e.pointerType==='touch'};
+  const touch=e.pointerType==='touch';
+  const pan=!cut && view.zoom>1 && (s.locked || (!touch && !nearGuess));
+  drag={id:e.pointerId, screen, camera:pt(view.cx,view.cy), pan, offset:hit&&!touch?pt(start.x-p.x,start.y-p.y):pt(0,0),old,hit,moved:false,touch};
   board.setPointerCapture(e.pointerId);board.focus({preventScroll:true});
   if(!hit&&!pan)setPoint(s,p);controls();
 }
@@ -1258,21 +1280,35 @@ $('estimate-less').addEventListener('click',()=>setEstimate(states[index].value-
 $('estimate-more').addEventListener('click',()=>setEstimate(states[index].value+1));
 $('turn-left').addEventListener('click',()=>turnJar(-1));
 $('turn-right').addEventListener('click',()=>turnJar(1));
-function reveal(){
-  const s=states[index],r=rounds[index];s.locked=true;save();
-  if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
-  const animate=r.mode!=='balance'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function playReveal(replay=false){
+  const r=rounds[index];
+  cancelAnimationFrame(animationId);
+  const animate=r.mode!=='balance'&&(replay||!matchMedia('(prefers-reduced-motion: reduce)').matches);
   animation=animate?0:1;render();
+  if(isEstimate(r) && matchMedia('(max-width: 720px), (pointer: coarse)').matches){
+    const rect=board.getBoundingClientRect();
+    if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'center',behavior:'instant'});
+  }
   if(!animate)return;
-  const start=performance.now();
-  const duration={cut:450,scale:850,water:2400,jar:1500}[r.mode];
+  const duration={cut:450,scale:1700,water:3400,jar:2800}[r.mode];
+  let lastTime=null,played=0;
   function frame(t){
-    const elapsed=clamp((t-start)/duration,0,1);
-    animation=r.mode==='jar'||r.mode==='water'?elapsed:1-Math.pow(1-elapsed,3);
+    // Let a slow first paint or a backgrounded tab resume from the last visible frame.
+    if(lastTime!==null)played+=Math.min(64,t-lastTime);
+    lastTime=t;
+    const elapsed=Math.min(played/duration,1);
+    animation=r.mode==='cut'?1-Math.pow(1-elapsed,3):elapsed;
     draw();if(elapsed<1)animationId=requestAnimationFrame(frame);
   }
   animationId=requestAnimationFrame(frame);
 }
+function reveal(){
+  const s=states[index],r=rounds[index];
+  s.locked=true;save();
+  if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
+  playReveal();
+}
+$('replay-animation').addEventListener('click',()=>playReveal(true));
 function openDialog(title,html){
   $('dialog-title').textContent=title;$('dialog-content').innerHTML=html;
   $('dialog').setAttribute('aria-labelledby','dialog-title');$('dialog').showModal();
