@@ -97,6 +97,9 @@
             if (name.startsWith('opgevoel_')) {
               document.cookie = name + '=; Max-Age=0; Path=' + path + '; SameSite=Lax; Secure';
             }
+            if (name === '_ga_WB91RPWCDS') {
+              document.cookie = name + '=; Max-Age=0; Path=/; Domain=' + location.hostname + '; Secure';
+            }
           }
         }
         statsStatus.textContent = 'Je voorkeur is opgeslagen.';
