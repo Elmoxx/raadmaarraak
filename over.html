@@ -30,7 +30,9 @@
     p { margin: .55rem 0 0; }
     section { margin: 1.25rem 0; padding-top: 1.1rem; border-top: 1px dashed #b6b9aa; }
     a, button { color: #27553f; text-underline-offset: .2em; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #005872; outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #005872; outline-offset: 3px; }
+    .preference { display: flex; align-items: center; gap: .6rem; width: fit-content; min-height: 44px; cursor: pointer; }
+    .preference input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #27553f; }
     #erase { padding: .5rem 0; border: 0; background: transparent; font: inherit; text-decoration: underline; cursor: pointer; }
     #status:empty { margin: 0; }
     .back { display: inline-block; padding: .65rem 1rem; border-radius: 9px; color: #fffdf6; background: #252d26; font-weight: 700; text-decoration: none; }
@@ -45,9 +47,16 @@
 
     <section>
       <h2>Je spelvoortgang</h2>
-      <p>Je browser bewaart je antwoorden op dit apparaat, zodat je later verder kunt spelen. Het spel houdt geen bezoekersstatistieken bij. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> registreert je IP-adres voor de beveiliging.</p>
+      <p>Je browser bewaart je antwoorden op dit apparaat, zodat je later verder kunt spelen. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> registreert je IP-adres voor de beveiliging.</p>
       <button id="erase" type="button">Wis mijn spelvoortgang</button>
       <p id="status" role="status"></p>
+    </section>
+
+    <section id="statistieken">
+      <h2>Spelstatistieken</h2>
+      <p>Op Gevoel verstuurt op dit moment geen spelstatistieken. Je kunt hier alvast aangeven of je bezoeken, gokken en scores straks mogen meetellen. Je keuze geldt voor deze browser.</p>
+      <label class="preference"><input type="checkbox" id="stats-enabled" disabled> Mijn spel laten meetellen</label>
+      <div id="stats-status" role="status"></div>
     </section>
 
     <a class="back" href="index.html"><span aria-hidden="true">←</span> Terug naar het spel</a>
@@ -56,6 +65,35 @@
     if (new URLSearchParams(location.search).get('test') === 'morgen') {
       document.querySelector('.back').search = '?test=morgen';
     }
+    const statsKey = 'op-gevoel-statistiek-uit';
+    const statsEnabled = document.getElementById('stats-enabled');
+    const statsStatus = document.getElementById('stats-status');
+    function showStatsPreference() {
+      try {
+        statsEnabled.checked = localStorage.getItem(statsKey) !== '1';
+        statsEnabled.disabled = false;
+        statsStatus.textContent = '';
+      } catch {
+        statsEnabled.checked = false;
+        statsEnabled.disabled = true;
+        statsStatus.textContent = 'De meting staat uit omdat je browser deze voorkeur niet kan bewaren.';
+      }
+    }
+    showStatsPreference();
+    window.addEventListener('pageshow', showStatsPreference);
+    window.addEventListener('storage', (event) => {
+      if (event.key === statsKey || event.key === null) showStatsPreference();
+    });
+    statsEnabled.addEventListener('change', () => {
+      try {
+        if (statsEnabled.checked) localStorage.removeItem(statsKey);
+        else localStorage.setItem(statsKey, '1');
+        statsStatus.textContent = 'Je voorkeur is opgeslagen.';
+      } catch {
+        showStatsPreference();
+        statsStatus.textContent = 'Je browser kon de wijziging niet opslaan.';
+      }
+    });
     document.getElementById('erase').addEventListener('click', () => {
       if (!confirm('Wil je je antwoorden en scores van Op Gevoel op dit apparaat wissen?')) return;
       const status = document.getElementById('status');
