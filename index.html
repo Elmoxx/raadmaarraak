@@ -182,22 +182,22 @@ const largeProducts = [
     source:['Albert Heijn · macaroni','https://www.ah.nl/producten/product/wi543647/ah-macaroni-vlugkokend']}
 ];
 const smallProducts = [
-  {unit:'mandarijn', plural:'gepelde mandarijnen', grams:60,
+  {unit:'mandarijn',emoji:'🍊', plural:'gepelde mandarijnen', grams:60,
     basis:'Het Voedingscentrum rekent voor het eetbare deel van één mandarijn met 60 g.',
     source:['Voedingscentrum · mandarijn','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-vezels-zitten-erin/mandarijn.aspx']},
-  {unit:'ei', plural:'M-eieren', grams:58,
+  {unit:'ei',emoji:'🥚', plural:'M-eieren', grams:58,
     basis:'Voor een M-ei met schaal nemen we 58 g, het midden van de gewichtsklasse van 53 tot 63 g.',
     source:['EUR-Lex · gewichtsklassen eieren','https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32023R2465']},
   {unit:'frikandel', plural:'gefrituurde frikandellen', grams:72,
     basis:'Het Voedingscentrum rekent met 72 g per gefrituurde frikandel.',
     source:['Voedingscentrum · gefrituurde frikandel','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/frikandel-gefrituurd.aspx']},
-  {unit:'appel',plural:'appels',grams:135,basis:'Het Voedingscentrum rekent met 135 g voor een appel als portie.',
+  {unit:'appel',emoji:'🍎',plural:'appels',grams:135,basis:'Het Voedingscentrum rekent met 135 g voor een appel als portie.',
     source:['Voedingscentrum · appel','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/appel.aspx']},
-  {unit:'banaan',plural:'gepelde bananen',grams:130,basis:'Het Voedingscentrum gebruikt als standaardportie een banaan van 130 g.',
+  {unit:'banaan',emoji:'🍌',plural:'gepelde bananen',grams:130,basis:'Het Voedingscentrum gebruikt als standaardportie een banaan van 130 g.',
     source:['Voedingscentrum · porties fruit','https://www.voedingscentrum.nl/adh']},
-  {unit:'tennisbal',plural:'tennisballen',grams:57.7,basis:'We gebruiken 57,7 g voor één tennisbal, het midden van het ITF-bereik van 56,0 tot 59,4 g.',
+  {unit:'tennisbal',emoji:'🎾',plural:'tennisballen',grams:57.7,basis:'We gebruiken 57,7 g voor één tennisbal, het midden van het ITF-bereik van 56,0 tot 59,4 g.',
     source:['ITF · gewicht van een tennisbal','https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=22']},
-  {unit:'kiwi',plural:'gepelde kiwi’s',grams:75,basis:'Het Voedingscentrum gebruikt 75 g als portie voor één groene kiwi.',
+  {unit:'kiwi',emoji:'🥝',plural:'gepelde kiwi’s',grams:75,basis:'Het Voedingscentrum gebruikt 75 g als portie voor één groene kiwi.',
     source:['Voedingscentrum · groene kiwi','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/kiwi-groen.aspx']}
 ];
 
@@ -207,7 +207,7 @@ function makeEstimates(seed) {
   const large=largeProducts[cycle(offset+2,largeProducts.length)];
   const small=smallProducts[cycle(offset+2,smallProducts.length)];
   const pair={object:large.object,unit:small.unit,plural:small.plural,grams:small.grams};
-  const scale={mode:'scale',revision:2,title:'Op de wip',name:large.object+' & '+small.plural.replace(/^(gefrituurde |gepelde )/,''),
+  const scale={mode:'scale',emoji:small.emoji ?? '⚖️',revision:2,title:'Op de wip',name:large.object+' & '+small.plural.replace(/^(gefrituurde |gepelde )/,''),
     large,small,pair,target:Math.round(large.grams/small.grams),minimum:1,maximum:140,start:35,unit:small.plural,
     box:{left:-219,right:219,top:-93,bottom:95}};
   scale.prompt='Hoeveel '+small.plural+' wegen ongeveer evenveel als een '+large.label.toLowerCase()+' ('+nl(large.grams)+' g)?';
@@ -219,7 +219,7 @@ function makeEstimates(seed) {
   const countDraw=rng();
   const count=offset===0?38+Math.floor(countDraw*51):38+cycle(40+offset*17+Math.floor(countDraw*9)-4,51);
   const marbles=fillJar(count,rng);
-  const jar={mode:'jar',title:'Potje raden',name:'Knikkers',marbles,target:marbles.length,
+  const jar={mode:'jar',emoji:'🫙',title:'Potje raden',name:'Knikkers',marbles,target:marbles.length,
     minimum:1,maximum:120,start:35,unit:'knikkers',box:{left:-75,right:75,top:-113,bottom:110}};
   jar.top=Math.min(...marbles.map(m=>m.y))-23;
   jar.prompt='Hoeveel knikkers zitten er in de pot? Draai hem gerust rond voordat je kiest.';
@@ -433,7 +433,7 @@ function makeWaterRound(rng,offset){
   const amount=source.height*vesselVolume(source.profile,startLevel);
   const endLevel=heightForVolume(dest,amount);
   const spillStart=angleForRemaining(source,amount),spillEnd=angleForRemaining(source,0);
-  return {mode:'water',revision:2,title:'Tot de rand',name:'Van glas naar vaas',source,dest,amount,startLevel,endLevel,spillStart,spillEnd,
+  return {mode:'water',emoji:'💧',revision:2,title:'Tot de rand',name:'Van glas naar vaas',source,dest,amount,startLevel,endLevel,spillStart,spillEnd,
     minimum:0,maximum:1000,start:500,target:Math.round(endLevel*1000),box:{left:-197,right:187,top:-105,bottom:112},
     prompt:'Al het water uit het linker glas gaat in de vaas rechts. Waar komt het water te staan? Zet daar je streep.',
     rule:'Beide vormen zijn rond en op dezelfde schaal getekend. Vergelijk hun breedte op verschillende hoogtes. Na het overgieten meten we het verschil tussen jouw streep en het water. Elke 1% van de vaashoogte verschil kost 20 van de 1.000 punten. De score stopt bij 0.'};
@@ -770,9 +770,22 @@ function outline(kind, rng) {
   ]);
 }
 
-const foods=[['pastry','Tompouce'],['pizza','Pizzapunt'],['toast','Boterham'],['speculaas','Speculaaskoek'],['pancake','Pannenkoek']];
-const woodenShapes=[['rabbit','Houten konijn'],['whale','Houten walvis'],['cat','Houten kat'],['duck','Houten eend'],['pear','Houten peer'],['fish','Houten vis']];
-function makeRound([kind,name],mode,dateSeed,offset) {
+const foods=[
+  ['pastry','Tompouce','🍰'],
+  ['pizza','Pizzapunt','🍕'],
+  ['toast','Boterham','🍞'],
+  ['speculaas','Speculaaskoek','🍪'],
+  ['pancake','Pannenkoek','🥞']
+];
+const woodenShapes=[
+  ['rabbit','Houten konijn','🐇'],
+  ['whale','Houten walvis','🐋'],
+  ['cat','Houten kat','🐈'],
+  ['duck','Houten eend','🦆'],
+  ['pear','Houten peer','🍐'],
+  ['fish','Houten vis','🐟']
+];
+function makeRound([kind,name,emoji],mode,dateSeed,offset) {
   const seed=dateSeed+(mode==='cut'?1:2)*13791,rng=random(seed);
   let local=outline(kind,rng);
   if(offset!==0){
@@ -790,7 +803,7 @@ function makeRound([kind,name],mode,dateSeed,offset) {
   m[4] = -m[0]*cx-m[2]*cy; m[5] = -m[1]*cx-m[3]*cy;
   const poly = local.map(p=>pt(m[0]*p.x+m[2]*p.y+m[4],m[1]*p.x+m[3]*p.y+m[5]));
   const box = bounds(poly);
-  return { kind,name,mode,seed,local,poly,m,box,center:moments(poly),size:Math.max(box.right-box.left,box.bottom-box.top) };
+  return { kind,name,emoji,mode,seed,local,poly,m,box,center:moments(poly),size:Math.max(box.right-box.left,box.bottom-box.top) };
 }
 function dailyRounds(seed){
   const offset=dailyIndex(seed);
@@ -1436,7 +1449,6 @@ $('rules').addEventListener('click',()=>{
 });
 $('close').addEventListener('click',()=>$('dialog').close());
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=$('dialog').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close();}});
-const shareIcons=['🍰','🎯','⚖️','💧','🫙'];
 
 function drawScorecard(scores,total,date){
   const card=document.createElement('canvas');
@@ -1485,10 +1497,10 @@ function summary(){
   const scores=states.map((s,i)=>result(rounds[i],s).score);
   const total=scores.reduce((a,b)=>a+b,0);
   const date=(preview?'Test · ':'')+dateLong+' '+day.slice(0,4);
-  const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
+  const lines=rounds.map((r,i)=>gameName(r)+' ('+r.name+') · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
   const text=['Raad maar raak · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
-    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL].join('\n');
+    rounds.map((r,i)=>r.emoji+nl(scores[i])).join(' '),publicURL].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="'+card.width+'" height="'+card.height+'">'+
