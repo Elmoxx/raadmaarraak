@@ -14,6 +14,10 @@
   <link rel="canonical" href="https://elmoxx.github.io/raadmaarraak/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="nl_NL">
+  <link rel="manifest" href="https://elmoxx.github.io/raadmaarraak/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Raad maar raak">
   <link rel="icon" type="image/png" sizes="180x180" href="https://elmoxx.github.io/raadmaarraak/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="https://elmoxx.github.io/raadmaarraak/apple-touch-icon.png">
   <style>
@@ -92,6 +96,18 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 #copy-status:not(:empty){font-size:.92rem;margin-top:8px}
 #manual-copy{margin-top:8px;width:100%;height:100px}
 dialog{max-height:calc(100svh - 30px);overflow-y:auto}
+#install-card{margin-top:14px;padding:14px;border:1px solid #c5d2bb;border-radius:10px;background:#edf2e5;font-size:.9rem}
+#install-card p{margin:0;line-height:1.4;text-wrap:balance}
+.install-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.dialog-body .install-actions button{margin:0;min-height:44px;padding:9px 16px;font-size:inherit;font-weight:700}
+#install-later{background:transparent;color:#4c5c4d;border:0}
+#install-help:not(:empty){margin-top:10px;color:#425044}
+@media(max-width:365px),(max-height:635px){
+  .dialog-body:has(#score-image){padding:20px 16px 16px}
+  .dialog-body:has(#score-image) h2{font-size:1.65rem;margin-bottom:12px}
+  #install-card{margin-top:8px;padding:10px}
+  .dialog-body .install-actions button{padding-inline:10px}
+}
 
 .score-footer{border-top:1px dashed #b6b9aa;text-align:center}
 .score-footer a{display:inline-block;padding:10px 14px;color:var(--muted);font-size:.875rem;text-underline-offset:.2em}
@@ -160,7 +176,21 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
     </aside>
   </div>
 </main>
-<dialog id="dialog"><div class="dialog-body"><button id="close" class="close" aria-label="Sluiten">×</button><h2 id="dialog-title"></h2><div id="dialog-content"></div></div></dialog>
+<dialog id="dialog">
+  <div class="dialog-body">
+    <button id="close" class="close" aria-label="Sluiten">×</button>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-content"></div>
+    <section id="install-card" aria-label="Zet op je beginscherm" hidden>
+      <p>Zet <strong>Raad maar raak</strong> op je beginscherm en speel dagelijks.</p>
+      <div class="install-actions">
+        <button class="primary" id="install-app" type="button">Toevoegen</button>
+        <button id="install-later" type="button">Niet nu</button>
+      </div>
+      <p id="install-help" role="status"></p>
+    </section>
+  </div>
+</dialog>
 <script>
 'use strict';
 
@@ -1440,8 +1470,73 @@ function reveal(){
   }
   animationId=requestAnimationFrame(frame);
 }
+const installCard=$('install-card');
+const installHelp=$('install-help');
+const standalone=matchMedia('(display-mode: standalone)');
+let installPrompt=null;
+let installDismissed=false;
+
+function updateInstallCard(){
+  installCard.hidden=!$('score-image') || installDismissed || standalone.matches || navigator.standalone===true;
+}
+function dismissInstall(){
+  if(installCard.contains(document.activeElement)) $('copy-result')?.focus();
+  installDismissed=true;
+  installPrompt=null;
+  updateInstallCard();
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  if(!installDismissed) installPrompt=event;
+});
+window.addEventListener('appinstalled',dismissInstall);
+standalone.addEventListener('change',updateInstallCard);
+$('install-later').addEventListener('click',dismissInstall);
+
+function installInstructions(){
+  const ua=navigator.userAgent;
+  if(/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){
+    return 'Tik in Safari op ‘Deel’, kies ‘Zet op beginscherm’ en tik op ‘Voeg toe’.';
+  }
+  if(/Android/.test(ua)){
+    return 'Open het browsermenu (⋮) en kies ‘Installeren’ of ‘Toevoegen aan startscherm’.';
+  }
+  if(/Edg\//.test(ua)) return 'Open in Edge het menu (…) en kies ‘Apps’ en ‘Deze site installeren als een app’.';
+  if(/Chrome\//.test(ua)) return 'Kies in het Chrome-menu (⋮) ‘Casten, opslaan en delen’ en dan ‘Pagina installeren als app’.';
+  if(/Macintosh/.test(ua)) return 'Open het spel in Safari en kies ‘Archief’ en dan ‘Voeg toe aan Dock’.';
+  return 'Open het spel in Chrome en klik op het installatiepictogram in de adresbalk.';
+}
+$('install-app').addEventListener('click',async event=>{
+  if(installPrompt){
+    const prompt=installPrompt;
+    installPrompt=null;
+    const button=event.currentTarget;
+    button.disabled=true;
+    try{
+      await prompt.prompt();
+      await prompt.userChoice;
+      dismissInstall();
+      return;
+    }catch{
+      // An expired browser prompt falls back to the manual steps below.
+    }finally{
+      button.disabled=false;
+    }
+  }
+  installHelp.textContent=installInstructions();
+  if(location.protocol==='file:'){
+    const link=document.createElement('a');
+    link.href=publicURL;
+    link.textContent='Open eerst het online spel.';
+    installHelp.prepend(link,' ');
+  }
+  installHelp.scrollIntoView({block:'nearest'});
+});
+
 function openDialog(title,html){
   $('dialog-title').textContent=title;$('dialog-content').innerHTML=html;
+  installHelp.textContent='';
+  updateInstallCard();
   $('dialog').setAttribute('aria-labelledby','dialog-title');$('dialog').showModal();
 }
 $('rules').addEventListener('click',()=>{
