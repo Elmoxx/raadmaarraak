@@ -5,10 +5,10 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8ef">
-  <title>Raad maar raak · het dagelijkse schattingsspel</title>
-  <meta name="description" content="Elke dag vijf schattingen. Hoe dicht zit jij erbij? Speel mee en deel je scorekaart.">
-  <meta property="og:title" content="Raad maar raak">
-  <meta property="og:description" content="Elke dag vijf schattingen. Hoe dicht zit jij erbij?">
+  <title>Raad maar raak – het dagelijkse schattingsspel</title>
+  <meta name="description" content="Speel vijf korte rondes op gevoel. Hoe hoog scoor jij vandaag?">
+  <meta property="og:title" content="Raad maar raak – het dagelijkse schattingsspel">
+  <meta property="og:description" content="Speel vijf korte rondes op gevoel. Hoe hoog scoor jij vandaag?">
   <meta property="og:url" content="https://elmoxx.github.io/raadmaarraak/">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://elmoxx.github.io/raadmaarraak/">
@@ -1492,8 +1492,8 @@ function summary(){
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="'+card.width+'" height="'+card.height+'">'+
-    '<div class="share-actions"><button class="primary" id="copy-result">Kopieer uitslag en link</button>'+
-    '<button id="copy-image">Kopieer scorekaart als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
+    '<div class="share-actions"><button class="primary" id="copy-result">Deel resultaat</button>'+
+    '<button id="copy-image">Deel als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
     '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
   const image=$('score-image'),download=$('save-image'),status=$('copy-status');
   image.alt=['Raad maar raak, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
@@ -1516,7 +1516,7 @@ function summary(){
     }
   });
   $('copy-result').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(text);countEvent('uitslag_gekopieerd');status.textContent='Uitslag en link gekopieerd.';}
+    try{await navigator.clipboard.writeText(text);countEvent('uitslag_gekopieerd');status.textContent='Resultaat en link gekopieerd. Je kunt ze nu plakken.';}
     catch{
       const field=$('manual-copy');field.hidden=false;field.value=text;field.focus();field.select();
       status.textContent='Kopieer de geselecteerde uitslag met link.';
