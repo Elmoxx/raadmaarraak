@@ -1496,6 +1496,7 @@ function summary(){
     '<button id="copy-image">Deel als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
     '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
   const image=$('score-image'),download=$('save-image'),status=$('copy-status');
+  const copiedMessage='Gekopieerd naar klembord!';
   image.alt=['Raad maar raak, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
   image.src=card.toDataURL('image/png');
   download.href=image.src;
@@ -1505,18 +1506,20 @@ function summary(){
   copyImage.hidden=!(navigator.clipboard?.write && window.ClipboardItem);
   download.hidden=!copyImage.hidden;
   copyImage.addEventListener('click',async()=>{
+    status.textContent='';
     try{
       const png=new Promise((resolve,reject)=>card.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG')), 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
       countEvent('scorekaart_gekopieerd');
-      status.textContent='Scorekaart gekopieerd. Je kunt de afbeelding nu plakken.';
+      status.textContent=copiedMessage;
     }catch{
       download.hidden=false;
       status.textContent='Kopiëren is hier geblokkeerd. Bewaar de scorekaart als PNG.';
     }
   });
   $('copy-result').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(text);countEvent('uitslag_gekopieerd');status.textContent='Resultaat en link gekopieerd. Je kunt ze nu plakken.';}
+    status.textContent='';
+    try{await navigator.clipboard.writeText(text);countEvent('uitslag_gekopieerd');status.textContent=copiedMessage;}
     catch{
       const field=$('manual-copy');field.hidden=false;field.value=text;field.focus();field.select();
       status.textContent='Kopieer de geselecteerde uitslag met link.';
