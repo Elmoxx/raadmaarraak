@@ -1441,11 +1441,11 @@ const shareIcons=['🍰','🎯','⚖️','💧','🫙'];
 function drawScorecard(scores,total,date){
   const card=document.createElement('canvas');
   card.width=840;
-  card.height=874;
+  card.height=376;
   const ctx=card.getContext('2d');
   ctx.scale(2,2);
   ctx.fillStyle='#fffdf6';
-  ctx.fillRect(0,0,420,437);
+  ctx.fillRect(0,0,420,188);
 
   function write(text,x,y,font,color=ink,align='left'){
     ctx.font=font;
@@ -1457,28 +1457,27 @@ function drawScorecard(scores,total,date){
   if (logo.naturalWidth) {
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(16, 13, 46, 46, 10);
+    ctx.roundRect(16, 8, 36, 36, 8);
     ctx.clip();
-    ctx.drawImage(logo, 16, 13, 46, 46);
+    ctx.drawImage(logo, 16, 8, 36, 36);
     ctx.restore();
   }
-  write('Raad maar raak',72,36,'bold 26px Arial');
-  write(date,72,57,'15px Arial','#536154');
+  write('Raad maar raak',60,33,'bold 22px Arial');
+  write(date,404,32,'15px Arial','#536154','right');
 
   const icons=document.querySelectorAll('#rounds .mini');
-  rounds.forEach((round,i)=>{
-    const top=70+i*49;
-    ctx.fillStyle='#dfdfd1';
-    ctx.fillRect(24,top,372,1);
-    ctx.drawImage(icons[i],24,top+3,50,42);
-    write(gameName(round),84,top+31,'bold 19px Arial');
-    write(nl(scores[i]),396,top+31,'bold 20px Arial',ink,'right');
+  ctx.fillStyle='#dfdfd1';
+  ctx.fillRect(16,51,388,1);
+  icons.forEach((icon,i)=>{
+    const center=16+(i+0.5)*388/icons.length;
+    ctx.drawImage(icon,center-25,54,50,42);
+    write(nl(scores[i]),center,113,'bold 18px Arial',ink,'center');
   });
   ctx.fillStyle='#e8efdf';
-  ctx.fillRect(0,315,420,77);
-  write('Dagtotaal',24,360,'bold 21px Georgia');
-  write(nl(total)+' / 5.000',396,362,'bold 28px Georgia',ink,'right');
-  write(publicURL.replace(/^https:\/\//,''),210,421,'16px Arial','#536154','center');
+  ctx.fillRect(0,123,420,41);
+  write('Dagtotaal',16,150,'bold 19px Georgia');
+  write(nl(total)+' / 5.000',404,152,'bold 26px Georgia',ink,'right');
+  write(publicURL.replace(/^https:\/\//,''),210,181,'14px Arial','#536154','center');
   return card;
 }
 function summary(){
@@ -1489,10 +1488,10 @@ function summary(){
   const lines=rounds.map((r,i)=>gameName(r)+' · '+nl(scores[i])+' / 1.000');
   const shortDate=new Intl.DateTimeFormat('nl-NL',{...amsterdam,day:'numeric',month:'short'}).format(new Date(day+'T12:00:00Z'));
   const text=['Raad maar raak · '+(preview?'test ':'')+shortDate+' · *'+nl(total)+'/5.000*',
-    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL+'vandaag/'].join('\n');
+    scores.map((score,i)=>shareIcons[i]+nl(score)).join(' '),publicURL].join('\n');
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
-    '<img id="score-image" width="840" height="874">'+
+    '<img id="score-image" width="'+card.width+'" height="'+card.height+'">'+
     '<div class="share-actions"><button class="primary" id="copy-result">Kopieer uitslag en link</button>'+
     '<button id="copy-image">Kopieer scorekaart als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
     '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
