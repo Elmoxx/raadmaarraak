@@ -64,9 +64,16 @@
     <a class="back" href="index.html"><span aria-hidden="true">←</span> Terug naar het spel</a>
   </main>
   <script>
+    // This link also lets an already installed copy of the old game request fresh HTML.
+    const back = document.querySelector('.back');
+    const gameURL = new URL(back.href);
     if (new URLSearchParams(location.search).get('test') === 'morgen') {
-      document.querySelector('.back').search = '?test=morgen';
+      gameURL.searchParams.set('test', 'morgen');
     }
+    if (/^https?:$/.test(location.protocol)) {
+      gameURL.searchParams.set('ververs', String(Math.floor(Date.now()/60000)));
+    }
+    back.href = gameURL.href;
     const statsKey = 'op-gevoel-statistiek-uit';
     const statsEnabled = document.getElementById('stats-enabled');
     const statsStatus = document.getElementById('stats-status');

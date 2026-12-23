@@ -92,8 +92,9 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
   .estimating .controlbar{min-height:0;padding:0 12px 12px;background:#f6f5eb;border-top:0}
   .estimating #action{width:100%}
 }
-#preview-note,#round-change{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;padding:9px 13px;border-left:3px solid #d66148;background:#f7e6d3;font-size:.9rem}
-#back-today{color:#34513f;text-underline-offset:3px}
+#preview-note,#round-change,#update-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;padding:9px 13px;border-left:3px solid #d66148;background:#f7e6d3;font-size:.9rem}
+#back-today,#load-update{color:#34513f;text-underline-offset:3px}
+#load-update{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 #open-result{display:block;width:calc(100% - 32px);margin:0 16px 15px;border:1px solid #879786;border-radius:8px;padding:10px;background:#e8efdf;font-weight:700}
 
 #score-image{display:block;width:100%;height:auto;border:1px solid #b9bfaf;border-radius:10px;margin-bottom:16px}
@@ -132,6 +133,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
   <div class="layout">
     <section class="play" aria-labelledby="heading">
       <div id="preview-note" hidden><strong>Testversie voor morgen</strong><a id="back-today" href="./">Naar het spel van vandaag</a></div>
+      <div id="update-note" role="status" hidden>Er is een nieuwe versie.<a id="load-update">Spel verversen</a></div>
       <p id="round-change" hidden>Ronde 3 is vernieuwd. Speel met het touw voor je nieuwe dagscore. Je punten voor de andere rondes blijven staan.</p>
       <div class="eyebrow"><span class="live-dot"></span><span id="round-text"></span><span class="dash"></span><time id="game-date"></time></div>
       <h1 id="heading">Eerlijk delen</h1>
@@ -662,9 +664,10 @@ if (openedURL.pathname.endsWith('/vandaag/')) $('about-link').href = '../over.ht
 if (preview) $('about-link').search = '?test=morgen';
 // Start at noon on the Amsterdam calendar date, including on clock-change days.
 const day = preview ? dayFormat.format(Date.parse(today+'T12:00:00Z') + 86400000) : today;
-if (/^https?:$/.test(location.protocol) && (openedURL.searchParams.has('d') || openedURL.searchParams.has('s'))) {
+if (/^https?:$/.test(location.protocol) && ['d','s','ververs'].some(key=>openedURL.searchParams.has(key))) {
   openedURL.searchParams.delete('d');
   openedURL.searchParams.delete('s');
+  openedURL.searchParams.delete('ververs');
   history.replaceState(history.state, '', openedURL);
 }
 const daySeed = Number(day.replaceAll('-', ''));
@@ -1686,17 +1689,46 @@ window.addEventListener('storage',e=>{
   if(e.key===null||e.key===statsPreferenceKey)resumeStats();
   if(e.key===null||e.key.startsWith(prefix)){rounds.forEach((_,i)=>states[i]=read(i));selectRound(index);}
 });
+// A Home Screen app can resume the same document long after a new release.
+// Check the deployed page without interrupting a guess or discarding offline progress.
+const loadedVersion=Date.parse(document.lastModified);
+let checkingVersion=false;
+async function checkVersion(){
+  if(document.hidden||checkingVersion||!$('update-note').hidden||!Number.isFinite(loadedVersion)||
+     !/^https?:$/.test(location.protocol))return;
+  checkingVersion=true;
+  try{
+    const url=new URL(location.href);
+    url.search='';url.hash='';
+    const response=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit',redirect:'error'});
+    const latest=Date.parse(response.headers.get('Last-Modified'));
+    if(response.ok&&latest>loadedVersion){
+      const link=new URL(location.href);
+      link.searchParams.set('ververs',String(latest));
+      $('load-update').href=link.href;
+      $('update-note').hidden=false;
+    }
+  }catch{ /* Keep the current game playable if the network is unavailable. */ }
+  finally{checkingVersion=false;}
+}
 function checkDay(){
-  if(dayFormat.format(new Date())!==today)location.reload();
+  if(dayFormat.format(new Date())===today)return false;
+  location.reload();
+  return true;
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){checkDay();return;}
+  if(!document.hidden){if(!checkDay())checkVersion();return;}
   const completed = states.filter(s=>s.locked).length;
   if(completed>0 && completed<rounds.length) {
     countEvent('spel_gepauzeerd',{afgeronde_rondes:completed,round_name:gameName(rounds[index])},'pauze-'+completed);
   }
 });
-window.addEventListener('pageshow',()=>{checkDay();resumeStats();});
+window.addEventListener('pageshow',event=>{
+  if(checkDay())return;
+  resumeStats();
+  if(event.persisted||standalone.matches||navigator.standalone)checkVersion();
+});
+window.addEventListener('online',checkVersion);
 function checkAtMinuteBoundary(){
   setTimeout(()=>{checkDay();checkAtMinuteBoundary();},60050-Date.now()%60000);
 }
