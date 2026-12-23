@@ -57,8 +57,19 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 #score-guide summary{width:fit-content;cursor:pointer;font-weight:650;padding:4px 0;color:var(--ink)}
 .score-explanation{border-left:3px solid #b5c5b4;padding:1px 0 1px 13px;margin:6px 0 0 3px;max-width:65ch}
 #calculation{display:block;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:5px}
-.field[data-mode=scale]{background-color:#efb89b}.field[data-mode=water]{background-color:#badbe1}.field[data-mode=jar]{background-color:#d6cce3}
-.field[data-mode=scale] #board{cursor:default;touch-action:pan-y}.field[data-mode=jar] #board:not(.locked){cursor:grab}.field[data-mode=jar] #board:not(.locked):active{cursor:grabbing}.field[data-mode=water] #board:not(.locked){cursor:ns-resize}
+.field[data-mode=rope]{background-color:#bcdde1;background-image:linear-gradient(#376f7c20 1px,transparent 1px),linear-gradient(90deg,#376f7c20 1px,transparent 1px)}
+.field[data-mode=rope] .object-label{display:none}
+.field[data-mode=rope] #board{touch-action:pan-y;aspect-ratio:520/300}
+@media(max-width:720px){.field[data-mode=rope] #board{aspect-ratio:520/321}}
+@media(max-width:365px){
+  .brand{font-size:21px}.brandmark{width:32px;height:32px}.rules-link{font-size:.84rem;padding-left:6px;gap:5px}
+  .field[data-mode=rope]~.controlbar #points{font-size:1rem;white-space:nowrap}
+  .field[data-mode=rope]~.controlbar #action{padding-inline:10px;font-size:.88rem;white-space:nowrap}
+}
+.field[data-mode=water]{background-color:#badbe1}.field[data-mode=jar]{background-color:#d6cce3}
+.field:is([data-mode=rope],[data-mode=jar]) #board:not(.locked){cursor:grab}.field:is([data-mode=rope],[data-mode=jar]) #board:not(.locked):active{cursor:grabbing}.field[data-mode=water] #board:not(.locked){cursor:ns-resize}
+#rope-controls{display:flex;gap:7px}
+#rope-controls button{width:46px;height:46px;font:600 23px/1 Arial,sans-serif;touch-action:manipulation}
 #estimate-controls,#turn-bar{border-top:1px solid #adb4a7;background:#f6f5eb;padding:10px 20px}
 #estimate-controls label,#turn-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #estimate-controls label,#turn-bar>span{font-size:.92rem;color:var(--muted);font-weight:650}
@@ -68,7 +79,7 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 .estimate-slider button,.turn-buttons button{width:44px;min-width:44px;height:44px;border:1px solid #9fa99b;background:#fffdf6;border-radius:8px;font-size:1.35rem;font-weight:650}
 .estimate-slider button:hover:not(:disabled),.turn-buttons button:hover{background:#e8ecdf}
 #turn-bar{padding-block:4px;background:#f1edf4}.turn-buttons{gap:4px}
-#field[data-mode=jar]~.controlbar,#field[data-mode=water]~.controlbar,#field[data-mode=scale]~.controlbar{justify-content:flex-end}
+#field[data-mode=jar]~.controlbar,#field[data-mode=water]~.controlbar{justify-content:flex-end}
 #feedback:not([hidden]){margin-right:auto}
 @media(max-width:720px){#estimate-controls,#turn-bar{padding-inline:12px}}
 @media(min-width:721px){
@@ -81,9 +92,7 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
   .estimating .controlbar{min-height:0;padding:0 12px 12px;background:#f6f5eb;border-top:0}
   .estimating #action{width:100%}
 }
-#weight-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.88rem}
-#weight-sources a{color:#335744;text-underline-offset:2px}
-#preview-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;padding:9px 13px;border-left:3px solid #d66148;background:#f7e6d3;font-size:.9rem}
+#preview-note,#round-change{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 16px;padding:9px 13px;border-left:3px solid #d66148;background:#f7e6d3;font-size:.9rem}
 #back-today{color:#34513f;text-underline-offset:3px}
 #open-result{display:block;width:calc(100% - 32px);margin:0 16px 15px;border:1px solid #879786;border-radius:8px;padding:10px;background:#e8efdf;font-weight:700}
 
@@ -123,6 +132,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
   <div class="layout">
     <section class="play" aria-labelledby="heading">
       <div id="preview-note" hidden><strong>Testversie voor morgen</strong><a id="back-today" href="./">Naar het spel van vandaag</a></div>
+      <p id="round-change" hidden>Ronde 3 is vernieuwd. Speel met het touw voor je nieuwe dagscore. Je punten voor de andere rondes blijven staan.</p>
       <div class="eyebrow"><span class="live-dot"></span><span id="round-text"></span><span class="dash"></span><time id="game-date"></time></div>
       <h1 id="heading">Eerlijk delen</h1>
       <p class="instruction" id="instruction"></p>
@@ -158,13 +168,17 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
         </div>
         <div class="controlbar">
           <div id="editing"><div id="point-controls" class="point-controls"><span>Snijpunt</span><button id="point-a" aria-label="Snijpunt A selecteren">A</button><button id="point-b" aria-label="Snijpunt B selecteren">B</button></div><span id="balance-hint">Tik of klik op het speelvlak.</span></div>
+          <div id="rope-controls" class="turn-buttons" role="group" aria-label="Vlag verschuiven" hidden>
+            <button id="flag-left" aria-label="Vlag iets naar links">←</button>
+            <button id="flag-right" aria-label="Vlag iets naar rechts">→</button>
+          </div>
           <div id="feedback" aria-live="polite" hidden><strong id="points"></strong><small id="detail"></small></div>
           <button class="primary" id="action">Dit is ’m</button>
         </div>
       </div>
       <details id="score-guide">
         <summary>Hoe werkt de score?</summary>
-        <div class="score-explanation"><p id="score-rule"></p><strong id="calculation" hidden></strong><div id="weight-sources" hidden></div></div>
+        <div class="score-explanation"><p id="score-rule"></p><strong id="calculation" hidden></strong></div>
       </details>
     </section>
     <aside class="scorecard">
@@ -194,54 +208,45 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 <script>
 'use strict';
 
-const largeProducts = [
-  {object:'Pompoen', label:'Uchiki Kuri-pompoen', grams:1250,
-    basis:'Voor de Uchiki Kuri nemen we 1.250 g, het midden van het rasbereik van 1 tot 1,5 kg.',
-    source:['Enza Zaden · Uchiki Kuri','https://www.enzazaden.com/nl/producten-en-diensten/onze-producten/pompoen/Uchiki%20Kuri%20F1']},
-  {object:'Kaaswiel', label:'Jonge Edammer', grams:1900,
-    basis:'Een hele jonge Edammer weegt bij Gestam circa 1.900 g.',
-    source:['Gestam · jonge Edammer','https://gestam.com/kazen/edam/']},
-  {object:'Bowlingbal', label:'Bowlingbal van 14 lb', grams:6350,
-    basis:'Voor de bowlingbal gebruiken we de vaste maat van 14 lb, afgerond 6.350 g.',
-    source:['Brunswick · maten bowlingballen','https://brunswickbowling.com/bowling-centers/equipment-parts-supplies/center-maintenance/house-balls/myball-house-balls']},
-  {object:'Suiker',label:'kilopak kristalsuiker',grams:1000,basis:'Voor het kilopak tellen we het nettogewicht van de suiker, 1.000 g.',
-    source:['Albert Heijn · kristalsuiker','https://www.ah.nl/producten/product/wi511002/ah-kristalsuiker']},
-  {object:'Halter',label:'fitnesshalter van 3 kg',grams:3000,basis:'Eén halter uit de set van 2 × 3 kg weegt 3.000 g.',
-    source:['Decathlon · fitnesshalters','https://www.decathlon.nl/p/fitness-halters-per-paar-2-x-3-kg-easy-grijs/339310/c2m8738638']},
-  {object:'Macaroni',label:'pak macaroni',grams:500,basis:'Een standaardpak van deze droge macaroni bevat 500 g. We rekenen met het nettogewicht.',
-    source:['Albert Heijn · macaroni','https://www.ah.nl/producten/product/wi543647/ah-macaroni-vlugkokend']}
+const ropeStart=-218,ropeSpan=436,ropeY=19,handleY=90;
+const ropeShapes=[
+  [[6,-119,113,-183,140,-77],[165,15,243,10,261,-72],[281,-164,331,-141,367,-103]],
+  [[19,-87,70,-143,128,-113],[177,-88,130,-22,184,-26],[210,-28,239,-56,244,-94]],
+  [[24,-105,123,-157,185,-100],[238,-52,161,13,121,-39],[71,-104,257,-193,315,-77]],
+  [[37,-8,72,-13,94,-63],[122,-138,202,-123,215,-52],[225,-2,273,1,307,-45]],
+  [[0,-57,29,-112,82,-112],[137,-112,155,-55,157,-15]],
+  [[7,-137,72,-153,104,-103],[147,-36,163,-48,199,-111],[251,-197,300,-105,324,-58]],
+  [[51,0,49,-107,102,-130],[160,-155,211,-74,178,-36],[153,-10,216,-23,246,-42]],
+  [[40,-19,44,-105,95,-133],[155,-169,150,-30,230,-36],[305,-42,261,-153,359,-141]]
 ];
-const smallProducts = [
-  {unit:'mandarijn',emoji:'🍊', plural:'gepelde mandarijnen', grams:60,
-    basis:'Het Voedingscentrum rekent voor het eetbare deel van één mandarijn met 60 g.',
-    source:['Voedingscentrum · mandarijn','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-vezels-zitten-erin/mandarijn.aspx']},
-  {unit:'ei',emoji:'🥚', plural:'M-eieren', grams:58,
-    basis:'Voor een M-ei met schaal nemen we 58 g, het midden van de gewichtsklasse van 53 tot 63 g.',
-    source:['EUR-Lex · gewichtsklassen eieren','https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32023R2465']},
-  {unit:'frikandel', plural:'gefrituurde frikandellen', grams:72,
-    basis:'Het Voedingscentrum rekent met 72 g per gefrituurde frikandel.',
-    source:['Voedingscentrum · gefrituurde frikandel','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/frikandel-gefrituurd.aspx']},
-  {unit:'appel',emoji:'🍎',plural:'appels',grams:135,basis:'Het Voedingscentrum rekent met 135 g voor een appel als portie.',
-    source:['Voedingscentrum · appel','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/appel.aspx']},
-  {unit:'banaan',emoji:'🍌',plural:'gepelde bananen',grams:130,basis:'Het Voedingscentrum gebruikt als standaardportie een banaan van 130 g.',
-    source:['Voedingscentrum · porties fruit','https://www.voedingscentrum.nl/adh']},
-  {unit:'tennisbal',emoji:'🎾',plural:'tennisballen',grams:57.7,basis:'We gebruiken 57,7 g voor één tennisbal, het midden van het ITF-bereik van 56,0 tot 59,4 g.',
-    source:['ITF · gewicht van een tennisbal','https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=22']},
-  {unit:'kiwi',emoji:'🥝',plural:'gepelde kiwi’s',grams:75,basis:'Het Voedingscentrum gebruikt 75 g als portie voor één groene kiwi.',
-    source:['Voedingscentrum · groene kiwi','https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/hoeveel-voedingswaarden-zitten-erin/kiwi-groen.aspx']}
-];
+const ropeX=value=>ropeStart+ropeSpan*value/1000;
+function makeRopeRound(seed,offset){
+  // Use a separate daily sequence so the glass and jar stay identical.
+  const rng=random(Math.imul(seed,1597334677));
+  const curves=ropeShapes[cycle(offset,ropeShapes.length)];
+  const points=curvedPath([0,0],curves,80);
+  const height=.83+.34*rng(),bend=(rng()-.5)*.24;
+  const links=[];
+  let total=0;
+  for(let i=1;i<points.length;i++){
+    const dx=points[i].x-points[i-1].x,dy=(points[i].y-points[i-1].y)*height;
+    const x=dx+dy*bend, length=Math.hypot(x,dy);
+    links.push({angle:Math.atan2(dy,x),length});
+    total+=length;
+  }
+  // Vary the length independently of the shape, in tenths of a percent of the track.
+  // The single arch needs a shorter rope to keep its highest point on screen.
+  const target=485+cycle(193*offset+Math.floor(rng()*135),curves.length===2?260:450);
+  for(const link of links)link.length*=ropeSpan*target/(1000*total);
+  return {mode:'rope',title:'Aan het lijntje',name:'Touw en vlag',emoji:'🧵',links,target,
+    minimum:0,maximum:1000,start:645,box:{left:-236,right:236,top:-118,bottom:118},
+    prompt:'Waar eindigt het touw als je het strak trekt? Zet daar de vlag.',
+    rule:'Je mag er 1% van de schuiflijn naast zitten voor 1.000 punten. Daarna kost elk extra procentpunt 20 punten. De score stopt bij 0.'};
+}
 
 function makeEstimates(seed) {
   const offset=dailyIndex(seed);
-  // Six large and seven small products give 42 distinct pairings per rotation.
-  const large=largeProducts[cycle(offset+2,largeProducts.length)];
-  const small=smallProducts[cycle(offset+2,smallProducts.length)];
-  const pair={object:large.object,unit:small.unit,plural:small.plural,grams:small.grams};
-  const scale={mode:'scale',emoji:small.emoji ?? '⚖️',revision:2,title:'Op de wip',name:large.object+' & '+small.plural.replace(/^(gefrituurde |gepelde )/,''),
-    large,small,pair,target:Math.round(large.grams/small.grams),minimum:1,maximum:140,start:35,unit:small.plural,
-    box:{left:-219,right:219,top:-93,bottom:95}};
-  scale.prompt='Hoeveel '+small.plural+' wegen ongeveer evenveel als een '+large.label.toLowerCase()+' ('+nl(large.grams)+' g)?';
-  scale.rule='We delen de referentiegewichten en ronden af op het dichtstbijzijnde hele aantal. Raad je dat aantal, dan krijg je 1.000 punten. Elke 1% afwijking van dat aantal kost 10 punten. We ronden je score af op hele punten. Bij 100% afwijking of meer krijg je 0 punten.';
+  const rope=makeRopeRound(seed,offset);
   const water=makeWaterRound(random(Math.imul(seed,2246822507)),offset);
   // Retain the original jar sequence so existing same-day marble guesses keep their exact contents.
   const rng=random(Math.imul(seed,2654435761));
@@ -254,7 +259,7 @@ function makeEstimates(seed) {
   jar.top=Math.min(...marbles.map(m=>m.y))-23;
   jar.prompt='Hoeveel knikkers zitten er in de pot? Draai hem gerust rond voordat je kiest.';
   jar.rule='Precies goed levert 1.000 punten op. Elke 1% afwijking van het werkelijke aantal kost 10 punten. Twee knikkers ernaast bij 10 kost dus 200 punten, bij 100 kost het 20 punten. We ronden de score af op hele punten. Bij 100% afwijking of meer krijg je 0 punten.';
-  return [scale,water,jar];
+  return [rope,water,jar];
 }
 
 function vesselProfile(radii){
@@ -299,16 +304,24 @@ function fillJar(count,rng){
   return balls;
 }
 function estimateValue(r,v) {
-  return r.mode==='water'?decimal(v/10)+'% hoogte':nl(v)+' '+(v===1?(r.mode==='jar'?'knikker':r.pair.unit):r.unit);
+  if(r.mode==='rope')return decimal(v/10)+'% van de schuiflijn';
+  return r.mode==='water'?decimal(v/10)+'% hoogte':nl(v)+' '+(v===1?'knikker':r.unit);
 }
 function estimateResult(r,s){
   const difference=Math.abs(s.value-r.target);
+  if(r.mode==='rope')return {score:Math.max(0,1000-2*Math.max(0,difference-10)),difference};
   if(r.mode==='water')return {score:Math.max(0,1000-2*difference),difference};
   const percentOff=100*difference/r.target;
   return {score:Math.max(0,Math.round(1000-10*percentOff)),difference,percentOff};
 }
 function estimateFeedback(r,s){
   const {difference,percentOff}=estimateResult(r,s);
+  if(r.mode==='rope'){
+    const detail=difference<=10?'Raak!':s.value<r.target?'Het touw kwam verder.':'De vlag stond te ver.';
+    const actual='Het touw blijft even lang. Het rode uiteinde komt tot '+estimateValue(r,r.target)+'.';
+    const gap=difference===0?'Je vlag stond precies goed.':'Je vlag stond op '+decimal(s.value/10)+'%. Het verschil is '+decimal(difference/10)+' procentpunt.';
+    return {detail,explanation:actual+' '+gap+' '+r.rule};
+  }
   if(r.mode==='water'){
     const actualHeight=decimal(r.target/10);
     return {detail:'Jij '+decimal(s.value/10)+'% · water '+actualHeight+'%',
@@ -317,14 +330,8 @@ function estimateFeedback(r,s){
   const percent=percentOff.toLocaleString('nl-NL',{maximumFractionDigits:2})+'%';
   const explanation=difference===0?'Je schatting klopt precies.':
     'Je gok was '+estimateValue(r,difference)+(s.value>r.target?' te hoog':' te laag')+'. Op '+estimateValue(r,r.target)+' is dat '+percent+' afwijking. '+(percentOff>=100?'Vanaf 100% afwijking krijg je 0 punten.':'Elke 1% kost 10 punten. We ronden je eindscore af op hele punten.');
-  if(r.mode==='jar'){
-    const counted='Je kunt de '+r.target+' knikkers natellen in '+Math.floor(r.target/10)+' volle rijen van tien'+(r.target%10?' en een laatste rij van '+(r.target%10):'')+'.';
-    return {detail:'Jij '+s.value+' · in de pot '+r.target+' · '+percent+' ernaast',explanation:explanation+' '+counted};
-  }
-  const ratio=r.large.grams/r.small.grams;
-  const intro=r.large.basis+' '+r.small.basis+' '+nl(r.large.grams)+' ÷ '+nl(r.small.grams)+' ≈ '+decimal(ratio)+'. Afgerond op hele stuks is dat '+r.target+'.';
-  return {detail:'Jij '+s.value+' · juiste aantal '+r.target+' · '+percent+' ernaast',
-    explanation:intro+' '+explanation};
+  const counted='Je kunt de '+r.target+' knikkers natellen in '+Math.floor(r.target/10)+' volle rijen van tien'+(r.target%10?' en een laatste rij van '+(r.target%10):'')+'.';
+  return {detail:'Jij '+s.value+' · in de pot '+r.target+' · '+percent+' ernaast',explanation:explanation+' '+counted};
 }
 
 function shape(c,path,fill,edge='#393e33',w=1.6){
@@ -337,91 +344,85 @@ function rounded(c,x,y,w,h,r,fill,edge,width=1.6){
 function caption(c,text,x,y,fill='#293027',size=15){
   c.font='700 '+size+'px Arial, sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillStyle=fill;c.fillText(text,x,y);
 }
-function largeWeight(c,pair){
-  if(pair.object==='Bowlingbal'){
-    const ball=new Path2D();ball.arc(0,-36,37,0,Math.PI*2);
-    const color=c.createRadialGradient(-13,-56,2,7,-24,52);
-    color.addColorStop(0,'#9394c0');color.addColorStop(.55,'#656287');color.addColorStop(1,'#383850');
-    shape(c,ball,color);c.save();c.clip(ball);
-    for(let i=0;i<5;i++){
-      const ribbon=new Path2D('M -44 -36 Q -15 -63 5 -51 T 44 -49');c.save();c.translate(i*2,i*4);
-      c.strokeStyle=i%2?'#b8a8ca75':'#514c7470';c.lineWidth=2+i%3;c.stroke(ribbon);c.restore();
-    }
-    c.restore();
-    for(const [x,y,a] of [[5,-56,-.3],[15,-52,-.65],[3,-43,-.5]])oval(c,x,y,4.2,5,a,'#282936');
-  }else if(pair.object==='Pompoen'){
-    shape(c,new Path2D('M -3 -48 Q -8 -63 2 -71 L 8 -69 Q 2 -58 5 -47 Z'),'#74845b');
-    for(const [x,w,h] of [[-20,25,24],[19,27,25],[-8,24,29],[8,23,29],[0,16,30]]){
-      const p=new Path2D();p.ellipse(x,-27,w,h,0,0,Math.PI*2);shape(c,p,x===0?'#ec9a52':'#dc8445','#9a5c38',1.3);
-    }
-  }else if(pair.object==='Halter'){
-    rounded(c,-45,-23,90,12,5,'#8b9b9d');
-    for(const x of [-48,27]){rounded(c,x,-38,22,37,5,'#697c83');stroke(c,x+5,-31,x+5,-9,'#a5b3b0',2);}
-  }else if(pair.object==='Suiker'||pair.object==='Macaroni'){
-    const sugar=pair.object==='Suiker';
-    rounded(c,-33,-65,66,65,4,sugar?'#fff5db':'#cc9a5c');
-    rounded(c,-32,-53,64,26,2,sugar?'#809eaa':'#a8583e',null);
-    caption(c,sugar?'SUIKER':'PASTA',0,-40,'#fffdf1',12);
-    stroke(c,-28,-60,28,-60,'#a4977a',2);
-    caption(c,sugar?'1 kg':'500 g',0,-14,ink,11);
-  }else{
-    rounded(c,-43,-54,86,54,24,'#c45b42','#884532');
-    const top=new Path2D();top.ellipse(0,-48,32,8,0,0,Math.PI*2);shape(c,top,'#e77e59','#ad523d');
-    oval(c,-20,-34,11,3,-.27,'#ed9972');
-    stroke(c,-22,-9,21,-9,'#a84437',1.2);
-  }
+// A bold, fixed miniature stays legible when shared and never gives away the day's rope.
+function drawRopeIcon(c){
+  c.lineCap='round';c.lineJoin='round';
+  const loop=new Path2D('M-196 95 C-115 94 -206 -111 -86 -111 C36 -111 -110 93 66 40');
+  c.lineWidth=50;c.strokeStyle='#724628';c.stroke(loop);
+  c.lineWidth=34;c.strokeStyle='#f7bd61';c.stroke(loop);
+  c.setLineDash([5,23]);c.lineWidth=30;c.strokeStyle='#bf7738';c.stroke(loop);c.setLineDash([]);
+  oval(c,-196,95,34,34,0,ink);oval(c,-196,95,24,24,0,'#76a997');
+  stroke(c,106,100,106,-102,ink,16);stroke(c,68,100,144,100,ink,15);
+  shape(c,new Path2D('M106 -92 Q140 -119 181 -93 Q209 -78 233 -92 L204 -46 L233 -4 Q207 11 170 -4 Q144 -23 106 -7Z'),'#df5536',ink,10);
 }
-function littleWeight(c,pair,x,y,w){
-  if(pair.unit==='frikandel'){
-    rounded(c,x-w/2,y-w*.18,w,w*.36,w*.18,'#ae6944','#75482f',.9);
-    stroke(c,x-w*.23,y-w*.05,x+w*.16,y-w*.05,'#e1a06e',.7);
-  }else if(pair.unit==='banaan'){
-    c.save();c.translate(x,y);c.scale(w/20,w/20);
-    shape(c,new Path2D('M -9 -6 Q -4 5 9 -3 Q 5 8 -4 5 Q -9 3 -9 -6 Z'),'#f3d982','#a3874e',.9);c.restore();
-  }else if(['tennisbal','kiwi','appel'].includes(pair.unit)){
-    const fill={tennisbal:'#c3cf69',kiwi:'#96b763',appel:'#cd7158'}[pair.unit];
-    const p=new Path2D();p.ellipse(x,y,w*.43,w*.40,0,0,2*Math.PI);shape(c,p,fill,'#686d49',.9);
-    if(pair.unit==='tennisbal'){
-      c.beginPath();c.moveTo(x-w*.25,y-w*.29);c.quadraticCurveTo(x+w*.16,y,x-w*.20,y+w*.3);c.strokeStyle='#f8f6cd';c.lineWidth=1;c.stroke();
-    }else if(pair.unit==='appel')stroke(c,x,y-w*.3,x+w*.08,y-w*.48,'#705540',1);
-    else oval(c,x,y,w*.13,w*.17,0,'#e1dea8');
-  }else{
-    const p=new Path2D(),egg=pair.unit==='ei';
-    p.ellipse(x,y,w*(egg?.39:.47),w*(egg?.48:.40),egg?-.15:0,0,Math.PI*2);
-    shape(c,p,egg?'#eed4ab':'#e89b41',egg?'#9d8260':'#a66a30',.85);
-    oval(c,x-w*.15,y-w*.13,w*.09,w*.05,-.3,egg?'#fff1d2':'#ffd489');
+function drawRope(c,r,s,t){
+  const flag=ropeX(s.value),end=ropeX(r.target);
+  const phase=s.locked?clamp(t/.89,0,1):0;
+  const straight=phase*phase*(3-2*phase);
+  const path=new Path2D(),twists=new Path2D();
+  let x=ropeStart,y=ropeY,angle=0,dist=0,next=5;
+  path.moveTo(x,y);
+  // Only the direction of each link changes. The red tip always lands on the scored position.
+  for(const link of r.links){
+    // Let downward bends straighten first so the loop clears the flag.
+    angle=link.angle*(link.angle>0?(1-straight)**3:1-straight);
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    if(dist+link.length>=next && next<end-ropeStart-10){
+      const a=x+(next-dist)*dx,b=y+(next-dist)*dy;
+      twists.moveTo(a-2.5*dx+4*dy,b-2.5*dy-4*dx);
+      twists.lineTo(a+2.5*dx-4*dy,b+2.5*dy+4*dx);
+      next+=8;
+    }
+    x+=dx*link.length;y+=dy*link.length;dist+=link.length;
+    path.lineTo(x,y);
   }
-}
-function drawScale(c,r,s,t){
-  const differenceInPieces=s.value-r.large.grams/r.small.grams;
-  const restingAngle=clamp(differenceInPieces*.012,-.24,.24);
-  const rocking=reducedMotion.matches ? .025*Math.sin(t*Math.PI) :
-    (Math.sign(restingAngle)||1)*.20*Math.sin(t*2.7*Math.PI)*(1-t)**2;
-  const angle=s.locked?restingAngle*(1-(1-t)**3)+rocking:0;
-  oval(c,0,87,160,8,0,'#6d4c3522');
-  shape(c,new Path2D('M -32 80 L -9 14 Q 0 -4 9 14 L 32 80 Z'),'#779588');
-  rounded(c,-45,79,90,10,5,'#4e6d61');
-  c.save();c.translate(0,14);c.rotate(angle);
-  rounded(c,-162,-7,324,14,6,'#b78356','#654d39',2);
-  stroke(c,-154,-3,154,-3,'#e4b587',2);c.restore();
-  oval(c,0,14,7,7,0,ink);oval(c,-1,13,3,3,0,'#e2c283');
-  for(const sign of [-1,1]){
-    c.save();c.translate(sign*132*Math.cos(angle),14+sign*132*Math.sin(angle));
-    rounded(c,-4,-27,8,25,3,'#8e9b91');rounded(c,-61,-32,122,8,4,'#e5e9d8');
-    c.translate(0,-33);
-    if(sign<0)largeWeight(c,r.pair);
-    else{
-      // The visible stack has exactly as many pieces as the selected count.
-      const cols=Math.min(9,Math.ceil(Math.sqrt(s.value*1.35))), rows=Math.ceil(s.value/cols);
-      const itemWidth=Math.min(r.pair.unit==='frikandel'?30:19,103/cols);
-      const rowHeight=itemWidth*(r.pair.unit==='frikandel'?.34:.76);
-      for(let j=0;j<s.value;j++){
-        const row=Math.floor(j/cols),n=Math.min(cols,s.value-row*cols);
-        const x=(j%cols-(n-1)/2)*itemWidth;
-        littleWeight(c,r.pair,x,-(row+.5)*rowHeight,itemWidth);
+  c.save();c.setLineDash([5,7]);stroke(c,ropeStart,ropeY,ropeStart+ropeSpan,ropeY,'#2d4d55a6',2);c.restore();
+  function strand(line,color,width){
+    c.strokeStyle=color;c.lineWidth=width;c.stroke(line);
+  }
+  c.save();c.lineCap='butt';
+  c.save();c.translate(1,4);strand(path,'#1c464428',15);c.restore();
+  strand(path,'#603e26',15);strand(path,'#dc9039',11);
+  c.translate(0,-1.6);strand(path,'#ffce70',7);c.restore();
+  strand(twists,'#aa642a',2.2);
+  c.save();c.translate(x,y);c.rotate(angle);
+  rounded(c,-12,-8,11,16,2,'#dc4b30',ink,2);stroke(c,-9,-5,-5,-5,'#ffb485',2);
+  c.restore();
+  oval(c,ropeStart,ropeY+4,13,12,0,'#2b363f33');
+  oval(c,ropeStart,ropeY,14,14,0,ink);
+  oval(c,ropeStart,ropeY,12,12,0,'#40665f');
+  oval(c,ropeStart-1,ropeY-2,9,9,0,'#75a997');
+  oval(c,ropeStart-4,ropeY-5,3.8,2.8,0,'#c7e7d4');
+
+  c.save();c.translate(flag,ropeY+12);
+  stroke(c,0,0,0,54,ink,3.3);
+  shape(c,new Path2D('M1 3 Q11 -2 19 4 T35 5 L28 16 L35 27 Q24 31 16 26 Q9 21 1 26Z'),'#dc4b30',ink,2);
+  strand(new Path2D('M6 7 Q11 5 18 9 T27 10'),'#ffac80',2.6);
+  oval(c,0,0,5,5,0,ink);oval(c,0,0,3,3,0,'#fff9e6');c.restore();
+  if(!s.locked){
+    stroke(c,ropeStart,handleY,ropeStart+ropeSpan,handleY,'#2c393863',3.3);
+    for(const a of [ropeStart,ropeStart+ropeSpan])oval(c,a,handleY,4,4,0,ink);
+    rounded(c,flag-26,handleY-12,52,28,14,'#24362e45',null);
+    rounded(c,flag-26,handleY-15,52,28,14,'#fff9e6',ink,2.2);
+    for(const sign of [-1,1]){
+      stroke(c,flag+sign*9,handleY-7,flag+sign*15,handleY-1,ink,2.8);
+      stroke(c,flag+sign*9,handleY+5,flag+sign*15,handleY-1,ink,2.8);
+    }
+    stroke(c,flag-14,handleY-1,flag+14,handleY-1,ink,2.8);
+  }else{
+    stroke(c,flag-10,85,flag+10,85,ink,3.3);
+    if(phase<1)return;
+    if(estimateResult(r,s).score===1000){
+      for(const [a,b,size] of [[end-30,-19,1],[end+20,-8,1.3]]){
+        c.save();c.translate(a,b);c.scale(size,size);
+        shape(c,new Path2D('M0 -12 Q2 -2 10 0 Q2 2 0 12 Q-2 2 -10 0 Q-2 -2 0 -12Z'),'#ffde64',ink,1.6);
+        c.restore();
       }
+    }else{
+      stroke(c,end,-1,end,-22,'#245f55',2.5);stroke(c,flag,-1,flag,-22,ink,2.5);
+      stroke(c,end,-11,flag,-11,ink,2);
+      caption(c,'Jij',flag,106,ink,20);
     }
-    c.restore();
   }
 }
 
@@ -638,7 +639,7 @@ function drawJar(c,r,s,t){
 }
 function drawEstimate(c,r,s,t){
   c.save();c.lineJoin='round';c.lineCap='round';
-  if(r.mode==='scale')drawScale(c,r,s,t);
+  if(r.mode==='rope')drawRope(c,r,s,t);
   else if(r.mode==='water')drawWater(c,r,s,t);
   else drawJar(c,r,s,t);
   c.restore();
@@ -718,12 +719,12 @@ function drawPath(c, poly) {
   c.closePath();
 }
 const pt = (x, y) => ({x, y});
-function curvedPath(start, curves) {
+function curvedPath(start, curves, steps=14) {
   const list = [pt(...start)];
   for (const [ax, ay, bx, by, ex, ey] of curves) {
     const s = list[list.length - 1];
-    for (let k = 1; k <= 14; k++) {
-      const t = k / 14, u = 1 - t;
+    for (let k = 1; k <= steps; k++) {
+      const t = k / steps, u = 1 - t;
       list.push(pt(u*u*u*s.x + 3*u*u*t*ax + 3*u*t*t*bx + t*t*t*ex, u*u*u*s.y + 3*u*u*t*ay + 3*u*t*t*by + t*t*t*ey));
     }
   }
@@ -919,7 +920,8 @@ function makeArt(r) {
   const tile=document.createElement('canvas');
   tile.width=1040;tile.height=600;
   const c=tile.getContext('2d');c.scale(2,2);c.translate(260,150);
-  if(isEstimate(r))drawEstimate(c,r,initial(r),0);else paint(c,r);
+  if(r.mode==='rope')drawRopeIcon(c);
+  else if(isEstimate(r))drawEstimate(c,r,initial(r),0);else paint(c,r);
   return tile;
 }
 rounds.forEach(r=>r.art=makeArt(r));
@@ -944,6 +946,9 @@ function read(i) {
   return initial(rounds[i]);
 }
 const states=rounds.map((_,i)=>read(i));
+// A player who finished the previous third round can complete the new one on the same day.
+let replacedGuess=false;
+try { replacedGuess=JSON.parse(localStorage.getItem(prefix+'scale-v2'))?.locked===true; } catch {}
 let index=states.findIndex(s=>!s.locked);
 if(index<0) index=0;
 function save(){try{localStorage.setItem(stateKey(index),JSON.stringify(states[index]));}catch{}}
@@ -1161,7 +1166,14 @@ function controls(){
   $('point-a').setAttribute('aria-pressed',String(s.active===0));
   $('point-b').setAttribute('aria-pressed',String(s.active===1));
   $('action').disabled=!s.locked && (cut?Math.hypot(s.a.x-s.b.x,s.a.y-s.b.y)<3:r.mode==='balance'&&!s.p);
-  if(isEstimate(r)){
+  if(r.mode==='rope'){
+    $('flag-left').disabled=s.value<=r.minimum;
+    $('flag-right').disabled=s.value>=r.maximum;
+    if(!s.locked){
+      board.setAttribute('aria-valuenow',s.value);
+      board.setAttribute('aria-valuetext',estimateValue(r,s.value));
+    }
+  }else if(isEstimate(r)){
     $('estimate').value=s.value;
     $('estimate-value').textContent=estimateValue(r,s.value);
     $('estimate').setAttribute('aria-valuetext',$('estimate-value').textContent);
@@ -1192,31 +1204,40 @@ function scoreInfo(r,s){
 }
 function render(){
   const r=rounds[index],s=states[index],cut=r.mode==='cut',balance=r.mode==='balance';
+  const flag=r.mode==='rope'&&!s.locked,slider=isEstimate(r)&&!s.locked&&!flag;
+  $('round-change').hidden=!flag||!replacedGuess;
   $('heading').textContent=gameName(r);$('round-text').textContent='Ronde '+(index+1)+' van 5';
   $('instruction').textContent=r.prompt||(cut?'Zet twee snijpunten en verdeel de '+r.name.toLowerCase()+' zo eerlijk mogelijk.':
     'Wijs het zwaartepunt van '+(r.kind==='rabbit'?'het ':'de ')+r.name.toLowerCase()+' aan.');
   $('object').textContent=r.name;$('field').dataset.mode=r.mode;$('field').classList.toggle('balance',balance);
-  board.classList.toggle('locked',s.locked);board.setAttribute('aria-label',gameName(r)+' met '+r.name.toLowerCase());
-  $('keys').textContent=isEstimate(r)?'Gebruik de schuifregelaar of de plus- en minknoppen om je antwoord te kiezen. Bevestig met Dit is ’m.':
+  board.classList.toggle('locked',s.locked);
+  board.setAttribute('aria-label',flag?'Plaats van de vlag':gameName(r)+' met '+r.name.toLowerCase());
+  board.setAttribute('role',flag?'slider':r.mode==='rope'?'img':'application');
+  if(flag){
+    board.setAttribute('aria-valuemin',r.minimum);
+    board.setAttribute('aria-valuemax',r.maximum);
+  }else{
+    for(const key of ['min','max','now','text'])board.removeAttribute('aria-value'+key);
+  }
+  $('keys').textContent=r.mode==='rope'?(s.locked?'':'Sleep de vlag of gebruik de pijltjestoetsen. Bevestig met Dit is ’m.'):
+    isEstimate(r)?'Gebruik de schuifregelaar of de plus- en minknoppen om je antwoord te kiezen. Bevestig met Dit is ’m.':
     'Bedien met de pijltjestoetsen. Druk op de spatiebalk om van snijpunt te wisselen. Bevestig met de knop onder het speelvlak.';
   $('editing').hidden=s.locked||isEstimate(r);$('point-controls').hidden=!cut;$('balance-hint').hidden=!balance;
   $('zoom-bar').hidden=!balance;$('turn-bar').hidden=r.mode!=='jar'||s.locked;
-  $('estimate-controls').hidden=!isEstimate(r)||s.locked;
-  $('field').parentElement.classList.toggle('estimating',isEstimate(r)&&!s.locked);
-  if(isEstimate(r)){
+  $('rope-controls').hidden=!flag;
+  $('estimate-controls').hidden=!slider;
+  $('field').parentElement.classList.toggle('estimating',slider);
+  if(slider){
     $('estimate').min=r.minimum;$('estimate').max=r.maximum;
     $('estimate-label').textContent=r.mode==='water'?'Jouw waterlijn':'Jouw schatting';
   }
+  if(r.mode==='rope'&&s.locked&&animation<1){
+    $('action').disabled=true;
+    $('feedback').hidden=false;$('points').textContent='Even trekken…';$('detail').textContent='';
+    draw();return;
+  }
   const info=scoreInfo(r,s);
   $('score-rule').textContent=info.explanation;
-  const sources=$('weight-sources');sources.replaceChildren();sources.hidden=r.mode!=='scale'||!s.locked;
-  if(!sources.hidden){
-    for(const product of [r.large,r.small]){
-      const link=document.createElement('a');
-      [link.textContent,link.href]=product.source;
-      link.target='_blank';link.rel='noopener noreferrer';sources.append(link);
-    }
-  }
   $('calculation').hidden=!s.locked;$('feedback').hidden=!s.locked;
   if(s.locked){
     const {score}=result(r,s);
@@ -1248,9 +1269,14 @@ function onDown(e){
   if(e.button!==0)return;
   const r=rounds[index],s=states[index],cut=r.mode==='cut',screen=screenPoint(e);
   if(isEstimate(r)){
-    if(drag||s.locked||r.mode==='scale')return;
+    if(drag||s.locked)return;
     if(r.mode==='water' && toWorld(screen).x<0)return;
     drag={id:e.pointerId,screen,old:{...s}};
+    if(r.mode==='rope'){
+      const p=toWorld(screen),dx=p.x-ropeX(s.value);
+      // Grab the flag or handle without jumping. Taps elsewhere place the pole directly.
+      drag.grip=p.y>=ropeY && p.y<=handleY+24 && dx>=-28 && dx<=36?dx:0;
+    }
     board.setPointerCapture(e.pointerId);board.focus({preventScroll:true});
     movePoint(e);controls();return;
   }
@@ -1283,6 +1309,10 @@ function onDown(e){
 function movePoint(e) {
   const screen=screenPoint(e),dx=screen.x-drag.screen.x,dy=screen.y-drag.screen.y;
   const r=rounds[index];
+  if(r.mode==='rope'){
+    states[index].value=clamp(Math.round(1000*(toWorld(screen).x-drag.grip-ropeStart)/ropeSpan),r.minimum,r.maximum);
+    return;
+  }
   if(r.mode==='jar'){
     states[index].angle=(drag.old.angle+dx/view.k*.65)%360;return;
   }
@@ -1336,6 +1366,9 @@ board.addEventListener('wheel',e=>{
 board.addEventListener('keydown',e=>{
   const s=states[index],cut=rounds[index].mode==='cut';if(drag||multiTouch)return;
   if(isEstimate(rounds[index])){
+    if(rounds[index].mode==='rope'&&!s.locked&&['Home','End'].includes(e.key)){
+      e.preventDefault();setEstimate(e.key==='Home'?0:1000);return;
+    }
     if(s.locked || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
     e.preventDefault();
     const direction=e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1;
@@ -1371,6 +1404,8 @@ function turnJar(direction){
 $('estimate').addEventListener('input',e=>setEstimate(Number(e.target.value)));
 $('estimate-less').addEventListener('click',()=>setEstimate(states[index].value-1));
 $('estimate-more').addEventListener('click',()=>setEstimate(states[index].value+1));
+$('flag-left').addEventListener('click',()=>setEstimate(states[index].value-10));
+$('flag-right').addEventListener('click',()=>setEstimate(states[index].value+10));
 $('turn-left').addEventListener('click',()=>turnJar(-1));
 $('turn-right').addEventListener('click',()=>turnJar(1));
 const measurementId = 'G-WB91RPWCDS';
@@ -1448,16 +1483,18 @@ function resumeStats() {
 }
 function reveal(){
   const s=states[index],r=rounds[index];
+  if(r.mode==='rope')replacedGuess=false;
   s.locked=true;save();
   countGuess(r,s);
   if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
   cancelAnimationFrame(animationId);
-  animation=0;render();
+  animation=r.mode==='rope'&&reducedMotion.matches?1:0;render();
   if(matchMedia('(max-width: 720px), (pointer: coarse)').matches){
     const rect=board.getBoundingClientRect();
     if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'center',behavior:'instant'});
   }
-  const duration={cut:650,balance:950,scale:1700,water:3400,jar:2800}[r.mode];
+  if(animation===1)return;
+  const duration={cut:650,balance:950,rope:1480,water:3400,jar:2800}[r.mode];
   let lastTime=null,played=0;
   function frame(t){
     // Let a slow first paint or a backgrounded tab resume from the last visible frame.
@@ -1465,6 +1502,7 @@ function reveal(){
     lastTime=t;
     const elapsed=Math.min(played/duration,1);
     animation=r.mode==='cut'&&!reducedMotion.matches?1-Math.pow(1-elapsed,3):elapsed;
+    if(r.mode==='rope'&&elapsed===1){render();return;}
     draw();
     if(elapsed<1)animationId=requestAnimationFrame(frame);
   }
@@ -1540,7 +1578,7 @@ function openDialog(title,html){
   $('dialog').setAttribute('aria-labelledby','dialog-title');$('dialog').showModal();
 }
 $('rules').addEventListener('click',()=>{
-  openDialog('Spelregels','<p>Iedereen krijgt elke dag dezelfde vijf opgaven. Per ronde kun je 1.000 punten verdienen. Je kunt bijstellen tot je op <b>Dit is ’m</b> drukt.</p><p><b>Eerlijk delen.</b> Zet twee snijpunten en verdeel de figuur in twee even grote stukken.</p><p><b>In balans.</b> Wijs het zwaartepunt aan. Het plankje is overal even dik. Je kunt inzoomen om je prik te verfijnen.</p><p><b>Op de wip.</b> Schat het dichtstbijzijnde hele aantal. Elk product heeft een vast referentiegewicht. Na je gok vind je de gewichten en hun bronnen in de score-uitleg.</p><p><b>Tot de rand.</b> Bekijk het water in het linker glas. Zet rechts je streep en zie hoe hoog hetzelfde water in die vaas komt.</p><p><b>Potje raden.</b> Draai de pot en schat hoeveel knikkers erin zitten. Na afloop kun je ze natellen in rijen van tien.</p>');
+  openDialog('Spelregels','<p>Iedereen krijgt elke dag dezelfde vijf opgaven. Per ronde kun je 1.000 punten verdienen. Je kunt bijstellen tot je op <b>Dit is ’m</b> drukt.</p><p><b>Eerlijk delen.</b> Zet twee snijpunten en verdeel de figuur in twee even grote stukken.</p><p><b>In balans.</b> Wijs het zwaartepunt aan. Het plankje is overal even dik. Je kunt inzoomen om je prik te verfijnen.</p><p><b>Aan het lijntje.</b> Het touw zit links vast. Sleep de vlag naar de plek waar het rode uiteinde komt als je het touw strak trekt. Met de pijltjes kun je de vlag precies zetten.</p><p><b>Tot de rand.</b> Bekijk het water in het linker glas. Zet rechts je streep en zie hoe hoog hetzelfde water in die vaas komt.</p><p><b>Potje raden.</b> Draai de pot en schat hoeveel knikkers erin zitten. Na afloop kun je ze natellen in rijen van tien.</p>');
 });
 $('close').addEventListener('click',()=>$('dialog').close());
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=$('dialog').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close();}});
