@@ -885,14 +885,19 @@ const dayFormat = new Intl.DateTimeFormat('sv-SE', amsterdam);
 const today = dayFormat.format(new Date());
 const openedURL = new URL(location.href);
 const preview = openedURL.searchParams.get('test') === 'morgen';
+const measurementTest = openedURL.searchParams.get('meetproef') === '1';
+const selectedInMenu = openedURL.searchParams.get('keuze') === '1';
+const testParams = (preview?'&test=morgen':'')+(measurementTest?'&meetproef=1':'');
 if (openedURL.pathname.endsWith('/vandaag/')) $('about-link').href = '../over.html';
-if (preview) $('about-link').search = '?test=morgen';
+if (testParams) $('about-link').search = '?'+testParams.slice(1);
 // Start at noon on the Amsterdam calendar date, including on clock-change days.
 const day = preview ? dayFormat.format(Date.parse(today+'T12:00:00Z') + 86400000) : today;
-if (/^https?:$/.test(location.protocol) && ['d','s','ververs'].some(key=>openedURL.searchParams.has(key))) {
+if (/^https?:$/.test(location.protocol) && ['d','s','ververs','keuze'].some(key=>openedURL.searchParams.has(key))) {
   openedURL.searchParams.delete('d');
   openedURL.searchParams.delete('s');
   openedURL.searchParams.delete('ververs');
+  // Consume the menu choice on arrival. A reload or a return via history isn't a new choice.
+  openedURL.searchParams.delete('keuze');
   history.replaceState(history.state, '', openedURL);
 }
 const daySeed = Number(day.replaceAll('-', ''));
@@ -2359,7 +2364,7 @@ function promptFor(r){
 function chooseGame(){
   if(run){stopTime();controls()}
   const list=Object.entries(games).map(([id,[name,emoji]])=>
-    '<a href="?oefen='+id+'"><span aria-hidden="true">'+emoji+'</span>'+name+'</a>').join('');
+    '<a href="?oefen='+id+'&keuze=1'+testParams+'"><span aria-hidden="true">'+emoji+'</span>'+name+'</a>').join('');
   openDialog('Vrij spelen','<p>Kies een spelletje. Je dagscore blijft staan.</p><div class="picker">'+list+'</div>');
 }
 $('free-play').addEventListener('click',chooseGame);
@@ -2369,7 +2374,7 @@ if(practice){
   document.body.classList.add('practice');
   $('practice-note').hidden=$('practice-tools').hidden=false;
   $('free-play').textContent='Ander spel';
-  $('return-day').href=location.pathname;
+  $('return-day').href=location.pathname+(testParams?'?'+testParams.slice(1):'');
   $('game-date').textContent='Oefenronde';
 }else{
   const theme=themes[day.slice(5).replace('-','')];
@@ -2731,13 +2736,17 @@ $('turn-left').addEventListener('click',()=>turnJar(-1));
 $('turn-right').addEventListener('click',()=>turnJar(1));
 const measurementId = 'G-WB91RPWCDS';
 const statsPreferenceKey = 'op-gevoel-statistiek-uit';
-const measurementTest = openedURL.searchParams.get('meetproef') === '1';
 const statsDayKey = 'op-gevoel-statistiek-dag' + (measurementTest ? '-proef' : '');
+const practiceKey = 'op-gevoel-statistiek-vrij' + (measurementTest ? '-proef' : '');
 let tagStarted = false;
+try{
+  const saved=localStorage.getItem(practiceKey);
+  if(saved&&JSON.parse(saved)?.day!==today)localStorage.removeItem(practiceKey);
+}catch{ /* Storage can be unavailable. */ }
 
 function statsEnabled() {
   try {
-    return !practice && !preview && location.origin === new URL(publicURL).origin &&
+    return !preview && location.origin === new URL(publicURL).origin &&
       localStorage.getItem(statsPreferenceKey) !== '1' && today === dayFormat.format(new Date());
   } catch { return false; }
 }
@@ -2753,7 +2762,8 @@ function syncStats() {
     allow_google_signals:false, allow_ad_personalization_signals:false, ads_data_redaction:true,
     cookie_domain:'none', cookie_path:new URL(publicURL).pathname, cookie_prefix:'raadmaarraak',
     cookie_expires:86400, cookie_update:false, cookie_flags:'SameSite=Lax;Secure',
-    page_location:publicURL, page_referrer:'', ignore_referrer:true, send_page_view:!measurementTest
+    page_location:practice?publicURL+'?oefen='+practice:publicURL,
+    page_referrer:'', ignore_referrer:true, send_page_view:!measurementTest&&!practice
   };
   googleTag('set', settings);
   googleTag('js', new Date());
@@ -2764,8 +2774,17 @@ function syncStats() {
   tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
   document.head.appendChild(tag);
 }
-function countEvent(name, params = {}, mark = name) {
+function sendStat(name,params) {
   if (!tagStarted || !statsEnabled()) return;
+  if(measurementTest){
+    const data={send_to:measurementId,controle_actie:name};
+    if(practice)data.controle_spel=games[practice][0];
+    googleTag('event','technische_controle',data);
+  }else googleTag('event',name,{send_to:measurementId,game_day:day,...params});
+}
+function countEvent(name, params = {}, mark = name) {
+  // The day game's once-a-day counters and scores are never used for practice.
+  if (practice || !tagStarted || !statsEnabled()) return;
   const record = () => {
     if (!statsEnabled()) return;
     let saved;
@@ -2773,17 +2792,35 @@ function countEvent(name, params = {}, mark = name) {
     const marks = saved?.day === day && Array.isArray(saved.marks) ? saved.marks : [];
     if (marks.includes(mark)) return;
     try { localStorage.setItem(statsDayKey, JSON.stringify({day, marks:[...marks,mark]})); } catch { return; }
-    if (measurementTest) googleTag('event','technische_controle',{send_to:measurementId,controle_actie:name});
-    else googleTag('event',name,{send_to:measurementId,game_day:day,...params});
+    sendStat(name,params);
   };
   if (navigator.locks) navigator.locks.request(statsDayKey, record).catch(()=>{});
   else record();
 }
+function countPractice(score) {
+  if(!practice||!tagStarted||!statsEnabled())return;
+  // Use the menu title even for variants such as Hap eruit under Eerlijk delen.
+  const round_name=games[practice][0];
+  sendStat('vrij_gespeeld',{round_name,score_value:score});
+  const record=()=>{
+    if(!statsEnabled())return;
+    try{
+      const saved=JSON.parse(localStorage.getItem(practiceKey));
+      const seen=saved?.day===day&&Array.isArray(saved.seen)?saved.seen:[];
+      if(seen.includes(practice))sendStat('vrij_herhaald',{round_name});
+      else localStorage.setItem(practiceKey,JSON.stringify({day,seen:[...seen,practice]}));
+    }catch{ /* No repeat count if this browser cannot remember the game. */ }
+  };
+  if(navigator.locks)navigator.locks.request(practiceKey,record).catch(()=>{});
+  else record();
+}
 function countRoundView() {
+  if(practice)return;
   countEvent('ronde_geopend', {round_name:gameName(rounds[index])}, 'open-' + index);
 }
 function countGuess(round, state) {
   const outcome = result(round,state);
+  if(practice){countPractice(outcome.score);return;}
   const params = {round_name:gameName(round), round_guesses:1, score_value:outcome.score, score_sum:outcome.score};
   if (round.mode === 'cut' || isEstimate(round)) {
     params.guess_value = round.mode === 'cut' ? outcome.smallerTenths : state.value;
@@ -2799,11 +2836,13 @@ function countGuess(round, state) {
 }
 function resumeStats() {
   syncStats();
+  if(practice)return;
   countEvent('dagbezoek', {daily_visitors:1});
   countRoundView();
 }
 function reveal(){
   const s=states[index],r=rounds[index];
+  if(s.locked)return;
   if(r.mode==='rope')replacedGuess=false;
   s.locked=true;save();
   countGuess(r,s);
@@ -3143,6 +3182,7 @@ new ResizeObserver(fit).observe(board);
 render();fit();
 openRulesLink();
 resumeStats();
+if(practice&&selectedInMenu)sendStat('vrij_gekozen',{round_name:games[practice][0]});
 
 </script>
 </body></html>
