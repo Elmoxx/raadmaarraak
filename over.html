@@ -44,7 +44,7 @@
     <h1>Over Raad maar raak</h1>
     <p>Elke dag speel je <strong>5 verschillende spelletjes voor je dagscore</strong>. Iedereen krijgt die dag dezelfde opgaven. Je kunt per spelletje 1.000 punten verdienen, dus maximaal 5.000 punten per dag. Na afloop kun je je scorekaart delen of verder vrij spelen.</p>
     <p><a id="rules-link" href="index.html#spelregels">Bekijk de spelregels van alle 18 spelletjes</a></p>
-    <p>Met <strong>Vrij spelen</strong> kies je zelf een spelletje en krijg je elke ronde een nieuwe opgave. Je kunt onbeperkt oefenen. Je dagscore blijft staan. Oefenrondes worden niet opgeslagen en tellen niet mee in de spelstatistieken.</p>
+    <p>Met <strong>Vrij spelen</strong> kies je zelf een spelletje en krijg je elke ronde een nieuwe opgave. Je kunt onbeperkt oefenen. Oefenrondes tellen niet mee voor je dagscore.</p>
     <p>Gemaakt door <a href="https://www.linkedin.com/in/elmarjjansen/">Elmar Jansen</a>.</p>
 
     <section>
@@ -57,8 +57,9 @@
     <section id="statistieken">
       <h2>Spelstatistieken</h2>
       <p>Met Google Analytics tellen we hoeveel mensen meespelen, hoe ver ze komen en hoe vaak ze hun uitslag kopiëren of downloaden. We vergelijken ook schattingen en scores. Bij rondes zoals In balans sturen we de coördinaten van je prik niet naar Google.</p>
+      <p>Voor <strong>Vrij spelen</strong> houden we apart bij welk spelletje je kiest, hoeveel rondes je afmaakt en hoeveel punten je haalt. Vanaf de tweede keer dat je hetzelfde spelletje op één dag afmaakt, tellen we ook een herhaling. Hiervoor onthoudt je browser per speeldag welke spelletjes je al hebt afgerond. Je oefenantwoorden en priklocaties sturen we niet mee.</p>
       <p>Google ontvangt je IP-adres en gebruikt een cookie die na één dag verloopt. Advertentiepersonalisatie staat uit. <a href="https://support.google.com/analytics/answer/12017362?hl=nl">Meer over de verwerking door Google</a>.</p>
-      <p>Je spel telt standaard mee. Hieronder kun je dat uitzetten voor deze browser.</p>
+      <p>Je spel telt standaard mee. Hieronder kun je de meting van het dagspel en Vrij spelen samen uitzetten voor deze browser.</p>
       <label class="preference"><input type="checkbox" id="stats-enabled" disabled> Mijn spel laten meetellen</label>
       <div id="stats-status" role="status"></div>
     </section>
@@ -72,6 +73,7 @@
     if (new URLSearchParams(location.search).get('test') === 'morgen') {
       gameURL.searchParams.set('test', 'morgen');
     }
+    if (new URLSearchParams(location.search).get('meetproef') === '1') gameURL.searchParams.set('meetproef','1');
     if (/^https?:$/.test(location.protocol)) {
       gameURL.searchParams.set('ververs', String(Math.floor(Date.now()/60000)));
     }
@@ -103,6 +105,8 @@
         if (statsEnabled.checked) localStorage.removeItem(statsKey);
         else {
           localStorage.setItem(statsKey, '1');
+          localStorage.removeItem('op-gevoel-statistiek-vrij');
+          localStorage.removeItem('op-gevoel-statistiek-vrij-proef');
           const path = new URL('.', location.href).pathname;
           for (const cookie of document.cookie.split(';')) {
             const name = cookie.trim().split('=')[0];
