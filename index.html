@@ -158,7 +158,7 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 .field.extra.point #board.locked{touch-action:pan-y}
 .field.extra.point #board{cursor:crosshair}
 .field[data-mode=train]~.controlbar #action,.field[data-mode=clock]~.controlbar #action{min-width:145px;margin-left:auto}
-.field[data-mode=shadow]{background-image:none}
+.field:is([data-mode=shadow],[data-mode=frog]){background-image:none}
 .field[data-mode=balance] .object-label{display:none}
 #balance-target{margin:17px 0 0;color:#465247;font-size:.95rem;line-height:1.55}
 #balance-target b{color:var(--ink)}
@@ -236,9 +236,26 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 }
 @media(max-width:365px){
   .top .brand{font-size:18px;white-space:nowrap;letter-spacing:-1px}
+  .picker a{font-size:.8rem;gap:4px;padding-inline:5px}
+  .picker span{font-size:18px}
   .top .brandmark{width:26px;height:26px;margin-right:4px}
   .top .free-link{white-space:nowrap;font-size:.78rem}
   .rules-intro h3{font-size:1.18rem}
+}
+@media(max-height:760px){
+  #dialog:has(.picker) .dialog-body{padding-block:14px}
+  #dialog:has(.picker) .dialog-head h2{margin-bottom:6px}
+  #dialog-content:has(.picker) p{margin:6px 0 10px;line-height:1.3}
+  .picker{gap:5px}
+  .picker a{min-height:clamp(44px,7svh,52px);padding-block:4px}
+}
+@media(max-height:615px){
+  #dialog:has(.picker) .dialog-body{padding-block:10px}
+  #dialog:has(.picker) .dialog-head h2{font-size:1.6rem}
+  #dialog:has(.picker) .close{top:5px}
+  #dialog-content:has(.picker) p{margin:5px 0 8px;font-size:.88rem}
+  .picker{gap:4px}
+  .picker a{padding-block:2px}
 }
 </style>
 </head>
@@ -398,7 +415,10 @@ const gameHelp={
     score:lengthRule},
   lever:{
     play:'Schuif het rechter gewicht tot de wip in evenwicht is. De getallen geven het gewicht in kilo’s aan. Een zwaarder gewicht moet dichter bij het draaipunt staan.',
-    score:'Aan beide kanten moet het gewicht maal de afstand tot het draaipunt gelijk zijn. Elke 1% van de rechterhelft die je ernaast zit, kost 20 punten.'}
+    score:'Aan beide kanten moet het gewicht maal de afstand tot het draaipunt gelijk zijn. Elke 1% van de rechterhelft die je ernaast zit, kost 20 punten.'},
+  frog:{
+    play:'De stippen laten het begin van de sprong zien. De kikker landt even ver voorbij het hoogste punt als hij ervóór aflegt. Schuif het lelieblad zo dat hij precies in het midden landt. Met de pijltjes verplaats je het blad telkens 1 cm.',
+    score:'Het midden van het blad mag voor 1.000 punten maximaal 5 cm van de landingsplek liggen. Elke centimeter daarbuiten kost 5 punten. Ook aan de rand van het blad krijg je dus nog veel punten.'}
 };
 
 const ropeStart=-218,ropeSpan=436,ropeY=19,handleY=90;
@@ -1329,6 +1349,156 @@ function pointerMark(c,x,y){
   shape(c,new Path2D('M0 0L17 19H9V30H-9V19H-17Z'),'#f76e4e',ink,2.4);
   stroke(c,-6,16,0,9,'#ffedcd',3);stroke(c,0,9,6,16,'#ffedcd',3);c.restore();
 }
+function pond(c,sunset){
+  const sky=c.createLinearGradient(0,-177,0,9);
+  sky.addColorStop(0,sunset?'#e7bdd2':'#9edbe0');sky.addColorStop(1,sunset?'#ffebbe':'#fff4c9');
+  c.fillStyle=sky;c.fillRect(-265,-186,530,205);
+  disk(c,166,-94,32,sunset?'#fff5b4':'#ffdc7f',null);
+  for(const [x,y,k] of [[-217,-116,.8],[109,-78,.64],[211,-61,.45]]){
+    c.save();c.translate(x,y);c.scale(k,k);
+    shape(c,new Path2D('M-51 0Q-48 -15 -31 -13C-26 -45 15 -44 20 -21Q39 -22 42 -8Q58 -8 60 0Z'),'#fffdf1ba',null);c.restore();
+  }
+  shape(c,new Path2D('M-265 -37Q-210 -78 -108 -27T52 -23Q146 -78 270 -23V15H-265Z'),sunset?'#9999a4':'#8ebbb1',null);
+  shape(c,new Path2D('M-265 -19Q-154 6 -51 -22T112 -16Q194 -6 265 -42V11H-265Z'),sunset?'#667982':'#599589',null);
+  const water=c.createLinearGradient(0,0,0,175);
+  water.addColorStop(0,sunset?'#f6c99c':'#b2e2cf');water.addColorStop(1,sunset?'#749eaf':'#59adbb');
+  c.fillStyle=water;c.fillRect(-265,0,530,188);
+  for(let i=0;i<39;i++){
+    const x=(i*173+i*i*31)%520-260,y=5+i*59%165;
+    stroke(c,x,y,x+8+i*7%25,y,'#ffffff68',1.8);
+  }
+  for(let i=0;i<9;i++){
+    const x=166+Math.sin(7*i)*13,w=16+9*Math.sin(i*2);
+    stroke(c,x-w,6+i*5,x+w,6+i*5,'#fff9cead',2.4);
+  }
+  for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    for(let i=0;i<8;i++){
+      const x=227+i*5,h=21+(i*37)%57;
+      c.save();c.translate(x,25);c.rotate(Math.sin(i*2)*.24);
+      if(i===2||i===5){
+        stroke(c,0,0,0,-h,'#375f46',3);
+        rounded(c,-4,-h-12,8,24,4,'#915436','#623f29',1.5);
+      }else trace(c,[pt(-7,0),pt(-4,-h*.6),pt(-11,-h),pt(2,-h*.56),pt(5,0)],i%2?'#38684f':'#649457');
+      c.restore();
+    }
+    oval(c,245,25,36,6,0,'#548974');c.restore();
+  }
+  for(const [x,y,k] of [[-198,129,.95],[-155,142,.64],[222,148,.7]]){
+    c.save();c.translate(x,y);c.scale(k,k);
+    oval(c,0,4,36,10,0,'#25696955');oval(c,0,0,35,10,0,'#40876a');
+    for(let i=-2;i<=2;i++)oval(c,7*i,-9+Math.abs(i)*2,6,13,i*.57,i%2?'#f59d9b':'#ffe6ce');
+    oval(c,0,-4,7,3,0,'#f8bb51');c.restore();
+  }
+}
+function jumpingFrog(c,stretch,squat){
+  const edge='#214c3a',green='#92d24b';
+  c.save();c.scale(1+squat*.11,1-squat*.23);
+  // The back feet push off, extend in flight and fold in before touchdown.
+  for(const side of [-1,1]){
+    const heel=-18-22*stretch,y=-4+6*stretch+side*2;
+    stroke(c,-8,-14,heel,y,edge,10);stroke(c,-8,-14,heel,y,'#65aa46',6);
+    stroke(c,heel-6,y,heel+5,y,edge,6);stroke(c,heel-6,y,heel+5,y,'#a5da57',3);
+  }
+  shape(c,new Path2D('M-21 -10Q-21 -30 0 -31Q19 -30 16 -9C14 4 -19 3 -21 -10Z'),green,edge,2.4);
+  oval(c,3,-11,11,9,0,'#fff2b0');
+  disk(c,-14,-9,9,'#70b344',edge,2);
+  for(const x of [-17,-12])disk(c,x,-11,1.9,'#427c43',null);
+  for(const x of [-3,12]){
+    const hand=x+4+12*stretch,y=-2-12*stretch;
+    stroke(c,x,-15,hand,y,edge,8);stroke(c,x,-15,hand,y,green,4);
+    stroke(c,hand-3,y,hand+5,y,edge,5.5);stroke(c,hand-3,y,hand+5,y,green,2.5);
+  }
+  shape(c,new Path2D('M-16 -23C-23 -37 1 -40 17 -34C34 -28 24 -14 7 -14Q-10 -14 -16 -23Z'),green,edge,2.5);
+  for(const x of [-6,13]){
+    disk(c,x,-35,9.5,green,edge,2.2);disk(c,x+1,-35,7,'#fffde4',null);
+    disk(c,x+3,-35,4.6,'#233e31',null);disk(c,x+4,-37,1.5,'white',null);
+  }
+  oval(c,-8,-23,4,2.5,0,'#f59767');
+  c.beginPath();c.moveTo(1,-23);c.quadraticCurveTo(10,-16,19,-24);c.strokeStyle=edge;c.lineWidth=2;c.stroke();
+  c.restore();
+}
+function frogRound(rng){
+  const startX=-201+Math.floor(rng()*26),y=62;
+  const target=-66+Math.floor(263*rng())-startX;
+  const height=92+Math.floor(rng()*64),hint=.46+.15*rng(),sunset=rng()<.36;
+  // Horizontal speed is constant. The dots, flight and score use the same parabola.
+  const at=u=>pt(startX+target*u,y-4*height*u*(1-u));
+  const dots=[];
+  let length=0,last=at(0);
+  for(let i=1;i<=400;i++){
+    const p=at(i/400);
+    length+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
+    if(length>=13){dots.push({...p,u:i/400});length-=13;}
+  }
+  return {control:'axis',name:'Kikker op de vijver',minimum:-88-startX,maximum:212-startX,start:62-startX,
+    target,read:p=>p.x-startX,format:v=>v+' cm vanaf de start',duration:1800,
+    prompt:'Waar landt de kikker? Schuif het lelieblad zo dat hij precies in het midden landt.',
+    rule:gameHelp.frog.score,loss:d=>5*Math.max(0,d-5),
+    detail:v=>Math.abs(v-target)<=5?'Midden op het blad!':'Blad '+Math.abs(v-target)+' cm te ver naar '+(v<target?'links':'rechts'),
+    draw(c,s,t){
+      pond(c,sunset);
+      const u=clamp((t-.12)/.58,0,1),p=at(u),end=startX+target,leaf=startX+s.value;
+      const hit=Math.abs(s.value-target)<=35,land=clamp((t-.70)/.3,0,1);
+      const bob=hit?Math.sin(land*Math.PI*2)*8*(1-land):0;
+      const rise=Math.sin(Math.PI*u);
+      oval(c,startX,y+6,46,9,0,'#21657366');
+      shape(c,new Path2D('M'+(startX-40)+' 72q3 -14 17 -16l41 -1q17 3 21 17q-32 10 -79 0Z'),'#82918a','#3e584f',2.3);
+      oval(c,startX-3,61,24,5,-.05,'#bbc3a4');
+      // The moving leaf carries a red centre mark and a handle for fine adjustments.
+      c.save();c.translate(leaf,y+bob);
+      oval(c,0,6,41,12,0,'#285f6366');
+      const pad=new Path2D('M-4 0L-35 -7C-18 -21 44 -15 41 0C40 18 -38 21 -41 -1Z');
+      c.save();c.translate(0,4);shape(c,pad,'#3b7653','#285a45',2);c.restore();
+      shape(c,pad,'#a8cd4c','#285a45',2.5);
+      for(const [x,z] of [[-24,6],[1,-10],[25,-7],[30,4],[12,10]])stroke(c,0,0,x,z,'#608c36',1.7);
+      disk(c,0,0,5,'#ef593f','#fffde8',2);c.restore();
+      if(!s.locked){
+        stroke(c,leaf,y+12,leaf,y+38,ink,2.4);
+        rounded(c,leaf-30,y+27,60,30,15,'#fff9ea',ink,2.2);
+        for(const sign of [-1,1]){
+          stroke(c,leaf+sign*10,y+36,leaf+sign*17,y+42,ink,2.6);
+          stroke(c,leaf+sign*10,y+48,leaf+sign*17,y+42,ink,2.6);
+        }
+        stroke(c,leaf-16,y+42,leaf+16,y+42,ink,2.6);
+      }
+      for(const d of dots){
+        if(d.u>Math.max(hint,u))break;
+        disk(c,d.x,d.y,3.2,d.u<=u?'#206f61':'#314b40','#fffce5',1.2);
+      }
+      oval(c,p.x,y+3,19-10*rise,4,0,'#163e4244');
+      const sink=hit?bob:44*smooth(land,0,.32)-14*smooth(land,.32,.94);
+      c.save();
+      if(!hit&&land>0){c.beginPath();c.rect(-265,-180,530,180+y+3);c.clip();}
+      c.translate(p.x,p.y+sink);
+      c.rotate(-.43*Math.sin(2*Math.PI*u));
+      jumpingFrog(c,Math.min(1,2.3*rise),Math.sin(Math.PI*smooth(t,0,.12))+Math.sin(Math.PI*smooth(land,0,.5)));
+      c.restore();
+      if(land>0){
+        if(!hit){
+          const ring=24+35*land;
+          c.beginPath();c.ellipse(end,y+5,ring,ring*.21,0,0,2*Math.PI);
+          c.strokeStyle='#ecfff0';c.lineWidth=3-land*2;c.stroke();
+          for(let i=0;i<8;i++){
+            const f=clamp(land*(1.15+.09*(i%4)),0,1);
+            const dx=(i%2?1:-1)*(12+(18+i*5)*f);
+            oval(c,end+dx,y-(28+9*(i%3))*4*f*(1-f),3*(1-f),7*(1-f),dx/70,'#e3fffa');
+          }
+        }
+        c.globalAlpha=smooth(land,.38,.9);
+        if(Math.abs(s.value-target)<=5){
+          for(const [x,z,k] of [[-32,-39,.8],[5,-62,.58],[33,-28,1]]){
+            c.save();c.translate(end+x,y+z+10*(1-land));c.scale(k,k);
+            shape(c,new Path2D('M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12Z'),'#ffdc62','#84541c',1.5);
+            c.restore();
+          }
+        }else{
+          stroke(c,leaf,y+40,end,y+40,ink,2);
+          for(const x of [leaf,end])stroke(c,x,y+32,x,y+48,ink,2.6);
+        }
+      }
+    }};
+}
 function stopwatch(rng){
   const target=3400+Math.floor(rng()*58)*100;
   return {control:'time',name:'Stopwatch',minimum:0,maximum:target+5000,start:0,target,
@@ -1722,10 +1892,10 @@ const games={
   jar:['Potje raden','🫙'], mirror:['Spiegelbeeld','🪞'], clock:['Op tijd','⏱️'],
   balloon:['Even groot','🎈'], shadow:['In de schaduw','🌳'], bee:['Waar was ik?','🐝'],
   blocks:['Hoeveel passen erin?','🧱'], candy:['Kleur bekennen','🍬'], middle:['In het midden','🎯'],
-  roll:['Uitgerold','🌀'], lever:['De wip','⚖️']
+  roll:['Uitgerold','🌀'], lever:['De wip','⚖️'], frog:['Kikkersprong','🐸']
 };
 const decks=[['billiard','rope','shadow','roll'],['cut','blocks','balloon'],['train','bee','clock'],
-  ['candy','jar','water','lever'],['mirror','balance','middle']];
+  ['candy','jar','water','lever'],['mirror','balance','middle','frog']];
 const release=20270102;
 function shuffled(items,seed){
   const list=items.slice(),rng=random(Math.imul(seed,2654435761));
@@ -1794,6 +1964,7 @@ function newRound(mode,seed,turn){
     case 'candy':r=candyRound(rng,turn);break;
     case 'roll':r=rollRound(rng);break;
     case 'lever':r=leverRound(rng);break;
+    case 'frog':r=frogRound(rng);break;
   }
   return {...common,...r,revision:3};
 }
@@ -2189,7 +2360,7 @@ function chooseGame(){
   if(run){stopTime();controls()}
   const list=Object.entries(games).map(([id,[name,emoji]])=>
     '<a href="?oefen='+id+'"><span aria-hidden="true">'+emoji+'</span>'+name+'</a>').join('');
-  openDialog('Vrij spelen','<p>Kies een spelletje. Je krijgt elke ronde vanzelf een nieuwe opgave. Je dagscore blijft staan.</p><div class="picker">'+list+'</div>');
+  openDialog('Vrij spelen','<p>Kies een spelletje. Je dagscore blijft staan.</p><div class="picker">'+list+'</div>');
 }
 $('free-play').addEventListener('click',chooseGame);
 $('pick-another').addEventListener('click',chooseGame);
@@ -2303,7 +2474,7 @@ const revealText={
   train:'Achter de heuvel…',clock:'Jouw tijd…',shadow:'De schaduw valt…',
   bee:'Daar is de bij!',mirror:'De stip spiegelt…',middle:'Waar kruisen de lijnen?',
   balloon:'Hoe groot moest de ballon zijn?',blocks:'Laag voor laag…',candy:'Even sorteren…',
-  roll:'Het lint rolt uit…',lever:'Blijft de wip in balans?'
+  roll:'Het lint rolt uit…',lever:'Blijft de wip in balans?',frog:'Daar springt hij!'
 };
 function render(){
   const r=rounds[index],s=states[index],cut=r.mode==='cut',balance=r.mode==='balance';
@@ -2325,7 +2496,8 @@ function render(){
     stage.innerHTML=r.svg||'';stage.dataset.mode=r.mode;stage._round=r;
   }
   board.classList.toggle('locked',s.locked);
-  board.setAttribute('aria-label',flag?(r.control?'Plaats van de aanwijzer':'Plaats van de vlag'):gameName(r)+' met '+r.name.toLowerCase());
+  const axisName=r.mode==='rope'?'Vlag':r.mode==='frog'?'Lelieblad':'Aanwijzer';
+  board.setAttribute('aria-label',flag?(r.mode==='frog'?'Afstand van het lelieblad tot de start':r.control?'Plaats van de aanwijzer':'Plaats van de vlag'):gameName(r)+' met '+r.name.toLowerCase());
   board.setAttribute('role',flag?'slider':s.locked||r.control==='time'||r.control==='slider'?'img':'application');
   if(flag){
     board.setAttribute('aria-valuemin',r.minimum);
@@ -2333,7 +2505,7 @@ function render(){
   }else{
     for(const key of ['min','max','now','text'])board.removeAttribute('aria-value'+key);
   }
-  $('keys').textContent=flag?'Sleep de aanwijzer of gebruik de pijltjestoetsen.':
+  $('keys').textContent=flag?'Sleep of gebruik de pijltjestoetsen.':
     r.control==='time'?'Gebruik de knop onder het speelvlak om te starten en te stoppen.':
     isEstimate(r)?'Gebruik de schuifregelaar of de plus- en minknoppen om je antwoord te kiezen.':
     'Bedien met de pijltjestoetsen.'+(cut?' Druk op de spatiebalk om van snijpunt te wisselen.':'')+' Bevestig met de knop onder het speelvlak.';
@@ -2341,7 +2513,6 @@ function render(){
   $('point-controls').hidden=!cut;$('balance-hint').hidden=!point;
   $('balance-hint').textContent=balance?'Tik of klik op het speelvlak.':'Tik op de juiste plek.';
   if(r.tolerance)$('balance-hint').textContent=r.name;
-  const axisName=r.mode==='rope'?'Vlag':'Aanwijzer';
   $('rope-controls').setAttribute('aria-label',axisName+' verschuiven');
   $('flag-left').setAttribute('aria-label',axisName+' naar links');
   $('flag-right').setAttribute('aria-label',axisName+' naar rechts');
