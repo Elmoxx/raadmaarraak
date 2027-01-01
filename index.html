@@ -65,7 +65,7 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 .gamecard.revealing .controlbar{position:relative;overflow:hidden;padding-block:10px}
 .gamecard.revealing #action{width:100%;opacity:1;color:#344a3c;background:none;border:0;cursor:default}
 #progress{position:absolute;inset:0 0 auto;height:3px;background:#d85539;transform-origin:left;pointer-events:none}
-@media(max-width:365px){#watch,#score-guide summary{font-size:.84rem}}
+@media(max-width:365px){#score-guide summary{font-size:.84rem}}
 @media(prefers-reduced-motion:no-preference){
   #action:active:not(:disabled){transform:translateY(1px) scale(.97)}
   #action:not(:disabled){transition:transform .12s}
@@ -851,6 +851,7 @@ const nl = n => n.toLocaleString('nl-NL');
 const decimal = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 1 });
 const amsterdam = { timeZone: 'Europe/Amsterdam' };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobilePlay = matchMedia('(max-width: 720px), (pointer: coarse)');
 const motionKey='raadmaarraak-animatie';
 try{$('auto-play').checked=localStorage.getItem(motionKey)==='aan'}catch{}
 $('auto-play').addEventListener('change',()=>{
@@ -2348,9 +2349,8 @@ function render(){
   const revealing=animation<1;
   field.parentElement.classList.toggle('revealing',revealing);
   $('progress').hidden=!revealing;
-  $('watch').hidden=!s.locked||revealing;
   $('watch').disabled=false;
-  $('auto-motion').hidden=!reducedMotion.matches;
+  updateMotionControls();
   $('show-answer').hidden=!(s.locked&&r.tolerance&&!revealing);
   $('zoom-hint').hidden=!$('show-answer').hidden;
   $('balance-target').hidden=$('show-answer').hidden;
@@ -2643,7 +2643,8 @@ function playAnswer(replay){
   if(!s.locked||animation<1)return;
   if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
   cancelAnimationFrame(animationId);
-  const still=reducedMotion.matches&&!$('auto-play').checked&&!replay;
+  // On phones the game animation itself shows the answer, even in reduced motion mode.
+  const still=!mobilePlay.matches&&reducedMotion.matches&&!$('auto-play').checked&&!replay;
   const bar=$('action').parentElement;
   const height=bar.getBoundingClientRect().bottom-$('field').getBoundingClientRect().bottom;
   animation=still?1:0;
@@ -2660,9 +2661,9 @@ function playAnswer(replay){
       if(r.mode!=='balance'&&height>end+2)bar.animate?.([{height:height+'px'},{height:end+'px'}],{duration:300,easing:'cubic-bezier(.22,.7,.25,1)'});
     }
   }
-  if(matchMedia('(max-width: 720px), (pointer: coarse)').matches){
+  if(mobilePlay.matches){
     const rect=board.getBoundingClientRect();
-    if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'nearest',behavior:still?'instant':'smooth'});
+    if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
   }
   if(still)return;
   const duration=r.duration||{cut:1150,balance:1200,rope:1480,water:3400,jar:2800,candy:1250,lever:1250}[r.mode]||1050;
@@ -2674,7 +2675,7 @@ function playAnswer(replay){
     animation=Math.min(played/duration,1);
     if(!replay)$('progress').style.transform='scaleX('+animation+')';
     if(animation===1){
-      if(replay){$('watch').disabled=false;draw();}
+      if(replay){$('watch').disabled=false;updateMotionControls();draw();}
       else{render();document.body.classList.add('scored');}
       return;
     }
@@ -2683,9 +2684,12 @@ function playAnswer(replay){
   animationId=requestAnimationFrame(frame);
 }
 $('watch').addEventListener('click',()=>playAnswer(true));
-reducedMotion.addEventListener('change',()=>{
-  $('auto-motion').hidden=!reducedMotion.matches;
-});
+function updateMotionControls(){
+  $('watch').hidden=mobilePlay.matches||!states[index].locked||(animation<1&&!$('watch').disabled);
+  $('auto-motion').hidden=mobilePlay.matches||!reducedMotion.matches;
+}
+mobilePlay.addEventListener('change',updateMotionControls);
+reducedMotion.addEventListener('change',updateMotionControls);
 const installCard=$('install-card');
 const installHelp=$('install-help');
 const standalone=matchMedia('(display-mode: standalone)');
@@ -2782,7 +2786,8 @@ function showRules(){
     '<p><b>Vrij spelen</b> telt niet mee voor je dagscore. Kies een spelletje en je krijgt elke ronde een nieuwe opgave.</p>'+
     '<details><summary>Zo speel je het dagspel</summary>'+
     '<p>Kies een ronde op je scorekaart of speel ze op volgorde. Je kunt je schatting aanpassen tot je op <b>Dit is ’m</b> tikt. Bij de trein en de stopwatch telt het moment waarop je stopt.</p>'+
-    '<p>Hoe dichter je bij het juiste antwoord zit, hoe meer punten je krijgt. Met <b>Bekijk animatie</b> kun je het antwoord nog eens zien. Onder <b>Hoe werkt de score?</b> zie je de berekening.</p>'+
+    '<p>'+(mobilePlay.matches?'Na je tik laat de animatie meteen het antwoord zien. Daarna verschijnen je punten.':'Met <b>Bekijk animatie</b> kun je het antwoord nog eens zien.')+
+    ' Hoe dichter je bij het juiste antwoord zit, hoe meer punten je krijgt. Onder <b>Hoe werkt de score?</b> zie je de berekening.</p>'+
     '<p>Je browser bewaart je antwoorden, zodat je dezelfde dag op dit apparaat verder kunt. Na alle 5 rondes kun je je scorekaart delen.</p>'+
     '<p>Kies <b>Verder vrij spelen</b> om je dagscore te behouden. Met <b>Dagspel opnieuw spelen</b> begin je de 5 rondes van die dag weer op nul.</p></details>';
   openDialog('Spelregels',overview+'<h3 class="rules-section">'+title+'</h3>'+
