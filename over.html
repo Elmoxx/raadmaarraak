@@ -42,13 +42,14 @@
 <body>
   <main>
     <h1>Over Raad maar raak</h1>
-    <p>Waar kaatst de bal naartoe? Hoe lang rijdt de trein door de tunnel? Waar ligt het zwaartepunt van een hoefijzer? Elke dag krijgt iedereen dezelfde vijf opgaven uit 17 spelletjes. Per ronde kun je 1.000 punten verdienen. Na afloop kun je je scorekaart delen.</p>
-    <p>Met <strong>Vrij spelen</strong> kies je zelf een spelletje en kun je onbeperkt oefenen. Je dagscore blijft staan. Oefenrondes worden niet opgeslagen en tellen niet mee in de spelstatistieken.</p>
+    <p>Elke dag speel je <strong>5 verschillende spelletjes voor je dagscore</strong>. Iedereen krijgt die dag dezelfde opgaven. Je kunt per spelletje 1.000 punten verdienen, dus maximaal 5.000 punten per dag. Na afloop kun je je scorekaart delen of verder vrij spelen.</p>
+    <p><a id="rules-link" href="index.html#spelregels">Bekijk de spelregels van alle 17 spelletjes</a></p>
+    <p>Met <strong>Vrij spelen</strong> kies je zelf een spelletje en krijg je elke ronde een nieuwe opgave. Je kunt onbeperkt oefenen. Je dagscore blijft staan. Oefenrondes worden niet opgeslagen en tellen niet mee in de spelstatistieken.</p>
     <p>Gemaakt door <a href="https://www.linkedin.com/in/elmarjjansen/">Elmar Jansen</a>.</p>
 
     <section>
       <h2>Je spelvoortgang</h2>
-      <p>Je browser bewaart je antwoorden op dit apparaat, zodat je later verder kunt spelen. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> registreert je IP-adres voor de beveiliging.</p>
+      <p>Je browser bewaart je antwoorden op dit apparaat, zodat je later verder kunt spelen. Als je automatisch afspelen van animaties aanzet, onthoudt je browser die keuze ook. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> registreert je IP-adres voor de beveiliging.</p>
       <button id="erase" type="button">Wis mijn spelvoortgang</button>
       <p id="status" role="status"></p>
     </section>
@@ -75,6 +76,9 @@
       gameURL.searchParams.set('ververs', String(Math.floor(Date.now()/60000)));
     }
     back.href = gameURL.href;
+    const rulesURL = new URL(gameURL);
+    rulesURL.hash = 'spelregels';
+    document.getElementById('rules-link').href = rulesURL.href;
     const statsKey = 'op-gevoel-statistiek-uit';
     const statsEnabled = document.getElementById('stats-enabled');
     const statsStatus = document.getElementById('stats-status');
