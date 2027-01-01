@@ -53,7 +53,26 @@ dialog{color:var(--ink);border:1.6px solid var(--ink);border-radius:14px;padding
 .zoom-buttons #zoom-reset{width:52px;font-size:.86rem;border-inline:1px solid #c7d0c0}
 #zoom-bar:not([hidden])+.controlbar{border-top:1px solid #c4cdbf}
 @media(max-width:720px){#zoom-bar{padding:4px 11px}#zoom-hint{font-size:.83rem}}
-#score-guide{margin:17px 0 0;color:#465247;font-size:.94rem;line-height:1.55}
+#score-guide{margin:12px 0 0;color:#465247;font-size:.94rem;line-height:1.55}
+#score-guide summary{display:list-item;min-height:44px;align-content:center}
+#score-guide .score-explanation{clear:both}
+#watch{float:right;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:12px;padding:4px 0 4px 8px;background:none;border:0;color:#34513f;font-size:.91rem;font-weight:650}
+#watch:hover{text-decoration:underline}
+#watch svg{width:18px;height:18px}
+#auto-motion{display:flex;align-items:center;gap:8px;min-height:44px;color:#465247;font-size:.92rem}
+#auto-motion input{accent-color:var(--ink);width:18px;height:18px}
+#action{touch-action:manipulation}
+.gamecard.revealing .controlbar{position:relative;overflow:hidden;padding-block:10px}
+.gamecard.revealing #action{width:100%;opacity:1;color:#344a3c;background:none;border:0;cursor:default}
+#progress{position:absolute;inset:0 0 auto;height:3px;background:#d85539;transform-origin:left;pointer-events:none}
+@media(max-width:365px){#watch,#score-guide summary{font-size:.84rem}}
+@media(prefers-reduced-motion:no-preference){
+  #action:active:not(:disabled){transform:translateY(1px) scale(.97)}
+  #action:not(:disabled){transition:transform .12s}
+  @keyframes score-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .scored #feedback,.scored #action,.scored .round[aria-current=step] .round-status,.scored #total{animation:score-in .32s ease-out both}
+  .scored #action{animation-delay:.08s}
+}
 #score-guide summary{width:fit-content;cursor:pointer;font-weight:650;padding:4px 0;color:var(--ink)}
 .score-explanation{border-left:3px solid #b5c5b4;padding:1px 0 1px 13px;margin:6px 0 0 3px;max-width:65ch}
 #calculation{display:block;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:5px}
@@ -152,8 +171,6 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 #dialog:has(.picker){width:min(600px,calc(100% - 24px))}
 #special{padding:5px 9px;border-radius:7px;text-transform:none;letter-spacing:0;font:650 .83rem/1.15 "Avenir Next",Arial,sans-serif}
 #practice-note{padding:13px 16px 0;color:#435249;line-height:1.45}
-#shape-tools{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 16px 0;font-weight:650}
-#shape-list{font:inherit;font-size:1rem;color:var(--ink);background:#fffdf6;border:1px solid #879786;border-radius:8px;min-height:44px;padding:4px 9px;width:100%}
 .practice .score-head,.practice #rounds,.practice .total,.practice #open-result{display:none}
 .practice .gamecard .primary{min-width:0}
 @media(max-width:720px){
@@ -176,6 +193,52 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
   .top .brand{font-size:21px}.brandmark{width:32px;height:32px}
   .top-actions{gap:3px}.top .free-link{padding:5px 7px;font-size:.8rem}
   .controlbar #action{font-size:.87rem;padding-inline:9px}
+}
+.day-note{padding:0 18px 13px;color:#465247;font-size:.91rem;line-height:1.4;border-bottom:1px dashed #b6b9aa}
+.score-head{border-bottom:0;padding-bottom:7px}
+.practice .day-note{display:none}
+#dialog.rules-open{width:min(600px,calc(100% - 24px));overscroll-behavior:contain}
+.rules-open .dialog-body{padding:0 25px 24px}
+.rules-open .dialog-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:var(--paper);padding:12px 0 9px;border-bottom:1px solid #d5d8ca}
+.rules-open .dialog-head h2{margin:0;order:-1}
+.rules-open .close{position:static;width:44px;height:44px;border-radius:50%}
+.rules-open .close:hover{background:#e8efdf}
+.rules-intro{background:#e8efdf;padding:16px 18px;margin:16px 0;border-radius:12px}
+.rules-intro h3{margin:0;font:700 1.45rem/1.15 Georgia,serif;letter-spacing:-.04em}
+.rules-intro p{margin:7px 0 0}
+.rules-open #dialog-content{line-height:1.5}
+.rules-open .rules-section{font:700 1.25rem/1.25 Georgia,serif;letter-spacing:-.035em;margin:24px 0 9px}
+.rules-open details{border-bottom:1px dashed #b6b9aa}
+.rules-open summary{display:flex;align-items:center;gap:10px;padding:10px 0;min-height:48px;cursor:pointer;font-weight:650;line-height:1.3;list-style:none}
+.rules-open summary::-webkit-details-marker{display:none}
+.rules-open summary::after{content:'';margin:0 6px 4px auto;flex:none;width:8px;height:8px;border:solid #51604f;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rules-open details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.rules-open summary:hover{color:#2c654e}
+.rules-open .rule-icon{flex:0 0 30px;text-align:center;font-size:1.28rem}
+.rules-open .rule-index{flex:0 0 27px;background:#f8e1c9;border-radius:50%;text-align:center;font:700 .88rem/27px ui-monospace,monospace}
+.rules-open details p{margin:0 0 12px}
+.rules-open .rule-score{font-size:.94rem;color:#425147;padding-left:12px;border-left:3px solid #b5c5b4}
+.rules-open .rules-back{margin-top:20px;width:100%}
+#continue-free{display:block;width:calc(100% - 32px);margin:0 16px 8px;padding:10px}
+#result-free{width:100%;margin:0}
+.dialog-body .keep-score{color:#465247;text-align:center;font-size:.92rem;margin:6px 0 16px}
+.dialog-body .share-actions #copy-result{background:#e8efdf}
+.dialog-body .share-actions #copy-result:hover{background:#dce7d7}
+@media(max-width:720px){
+  .day-note{font-size:.86rem;padding:0 15px 10px}
+  .rules-open .dialog-body{padding:0 16px 18px}
+  .rules-open .dialog-head{padding:6px 0}
+  .rules-open .dialog-head h2{font-size:1.75rem}
+  .rules-intro{padding:14px;margin:13px 0}
+  .rules-intro h3{font-size:1.32rem;text-wrap:balance}
+  .rules-open #dialog-content{font-size:.96rem}
+  .rules-open .rules-section{margin-top:17px}
+}
+@media(max-width:365px){
+  .top .brand{font-size:18px;white-space:nowrap;letter-spacing:-1px}
+  .top .brandmark{width:26px;height:26px;margin-right:4px}
+  .top .free-link{white-space:nowrap;font-size:.78rem}
+  .rules-intro h3{font-size:1.18rem}
 }
 </style>
 </head>
@@ -233,22 +296,29 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
             <button id="flag-right" aria-label="Vlag iets naar rechts">→</button>
           </div>
           <div id="feedback" aria-live="polite" hidden><strong id="points"></strong><small id="detail"></small></div>
+          <span id="progress" aria-hidden="true" hidden></span>
           <button class="primary" id="action">Dit is ’m</button>
         </div>
       </div>
-      <p id="balance-target" hidden></p>
+      <button type="button" id="watch" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/><path d="m11 9 5 3-5 3z" fill="currentColor" stroke-width="1"/></svg>
+        Bekijk animatie
+      </button>
       <details id="score-guide">
         <summary>Hoe werkt de score?</summary>
         <div class="score-explanation"><p id="score-rule"></p><strong id="calculation" hidden></strong></div>
       </details>
+      <label id="auto-motion" hidden><input type="checkbox" id="auto-play">Animaties automatisch afspelen</label>
+      <p id="balance-target" hidden></p>
     </section>
     <aside class="scorecard">
-      <p id="practice-note" hidden>Je kunt onbeperkt oefenen. Je dagscore blijft staan.</p>
-      <label id="shape-tools" hidden>Kies een vorm<select id="shape-list"></select></label>
+      <p id="practice-note" hidden>Speel zo vaak je wilt. Elke ronde krijg je een nieuwe opgave. Je dagscore blijft staan.</p>
       <div id="practice-tools" hidden><button class="free-link" id="pick-another">Ander spel</button><a class="free-link" id="return-day" href="./">Naar dagspel</a></div>
       <div class="score-head"><h2>Jouw scorekaart</h2><i class="ticketsign" aria-hidden="true">✦</i></div>
+      <p class="day-note">Elke dag speel je <strong>5 verschillende spelletjes</strong> voor je dagscore.</p>
       <nav id="rounds" aria-label="Kies een ronde"></nav>
       <div class="total"><span>Dagtotaal</span><div><strong id="total">0</strong><small> / 5.000</small></div></div>
+      <button class="primary" type="button" id="continue-free" hidden>Verder vrij spelen</button>
       <button id="open-result" hidden>Deel je uitslag</button>
       <footer class="score-footer"><a id="about-link" href="over.html">Over Raad maar raak en privacy</a></footer>
     </aside>
@@ -256,8 +326,10 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 </main>
 <dialog id="dialog">
   <div class="dialog-body">
-    <button id="close" class="close" aria-label="Sluiten">×</button>
-    <h2 id="dialog-title"></h2>
+    <div class="dialog-head">
+      <button id="close" class="close" aria-label="Sluiten">×</button>
+      <h2 id="dialog-title"></h2>
+    </div>
     <div id="dialog-content"></div>
     <section id="install-card" aria-label="Zet op je beginscherm" hidden>
       <p>Zet <strong>Raad maar raak</strong> op je beginscherm en speel dagelijks.</p>
@@ -271,6 +343,63 @@ dialog{max-height:calc(100svh - 30px);overflow-y:auto}
 </dialog>
 <script>
 'use strict';
+
+// The score explanation in the reference and the one below a game share the same text.
+const pointRule='Elke 1% van de breedte van het speelvlak die je ernaast zit, kost 20 punten.';
+const lengthRule='Je mag er 1% van de lijn naast zitten voor 1.000 punten. Elk extra procentpunt kost 20 punten.';
+const gameHelp={
+  billiard:{
+    play:'De stippellijn laat zien waar de bal de bovenste band raakt. De bal kaatst onder dezelfde hoek terug. Sleep de pijl naar de plek waar hij de onderste band raakt.',
+    score:'De onderste band is verdeeld in 560 stapjes. Tot en met 4 stapjes verschil krijg je 1.000 punten. Elk stapje verder kost 4 punten.'},
+  train:{
+    play:'Tik op <b>Start de trein</b> en kijk hoe snel de trein rijdt. In de tunnel blijft hij even snel rijden. Tik op <b>Nu!</b> als de voorkant van de trein precies onder de vlag is.',
+    score:'Je mag 0,04 seconde te vroeg of te laat zijn voor 1.000 punten. Daarna kost elke 0,01 seconde 10 punten.'},
+  cut:{
+    play:'Sleep de punten A en B om de snijlijn te verplaatsen. Soms maak je twee gelijke stukken. Soms moet het kleinste stuk bijvoorbeeld een derde van het totaal zijn. Bij <b>Hap eruit</b> telt alleen wat er nog ligt. Bij <b>Land verdelen</b> telt het hele eiland.',
+    score:'We ronden de oppervlakte van het kleinste stuk af op één decimaal. Elke 0,1 procentpunt verschil met het gevraagde aandeel kost 2 punten.'},
+  balance:{
+    play:'Tik op het zwaartepunt van het houten figuurtje. Het hout is overal even dik. Een gat weegt niets. Bij een hoefijzer kan het zwaartepunt dus tussen de twee uiteinden liggen. Ook daar mag je prikken. Zoom in voor meer precisie.',
+    score:'Voor 1.000 punten mag je er 1% van de langste afmeting naast zitten. Elk extra procentpunt kost 20 punten. We ronden de aftrek naar boven af. Met ‘Bekijk doel’ zie je na afloop de rode cirkel. Het midden van je witte prik moet op of binnen de rand liggen.'},
+  rope:{
+    play:'Het groene punt zit vast. Stel je voor dat je het touw naar rechts strak trekt. Zet de vlag waar het rode uiteinde dan komt. Met de pijltjes kun je de vlag precies plaatsen.',
+    score:lengthRule},
+  water:{
+    play:'Al het water uit het linker glas gaat in de vaas rechts. Zet de streep op de hoogte waar het water uitkomt. Beide vormen zijn rond en op dezelfde schaal getekend. Let ook op de breedte onderaan.',
+    score:'Elke 1% van de hoogte van de vaas tussen jouw streep en het waterniveau kost 20 punten.'},
+  jar:{
+    play:'Schat hoeveel voorwerpen er in de pot zitten. Sleep over de pot of gebruik de draaiknoppen om ook de achterkant te bekijken. Na afloop kun je de voorwerpen natellen in rijen van tien.',
+    score:'Elke 1% verschil met het werkelijke aantal kost 10 punten. Schat je er 45 en zijn het er 50, dan zit je er 10% naast en krijg je 900 punten.'},
+  mirror:{
+    play:'Stel je voor dat je het vel dubbelvouwt langs de blauwe lijn. Tik waar de rode stip aan de overkant terechtkomt. Beide punten liggen even ver van de vouw.',
+    score:pointRule},
+  clock:{
+    play:'Lees eerst hoeveel seconden je moet halen. Tik op <b>Start</b>. Na één seconde verdwijnt de tijd, maar de klok loopt door. Tik op <b>Stop!</b> zodra je denkt dat de tijd om is.',
+    score:'Tot en met 0,05 seconde verschil krijg je 1.000 punten. Daarna kost elke 0,01 seconde 5 punten.'},
+  balloon:{
+    play:'Maak de ballon met de schuifregelaar groter of kleiner. Probeer het gekleurde deel precies evenveel oppervlakte te geven als de vorm links. Het tuitje en het touwtje tellen niet mee.',
+    score:'Elke 1% verschil in oppervlakte kost 10 punten. De stippellijn laat na afloop de juiste maat zien.'},
+  shadow:{
+    play:'De boom en het paaltje staan in dezelfde zon. Kijk hoe lang de schaduw van het paaltje is ten opzichte van zijn hoogte. Sleep de pijl naar het einde van de schaduw van de boom.',
+    score:'Elke 1% van de lijn die je ernaast zit, kost 20 punten.'},
+  bee:{
+    play:'Tik op <b>Toon de bij</b>. Onthoud waar de bij tussen de bloemen verschijnt. Tik als ze verdwenen is op de plek waar het midden van de bij zat.',
+    score:pointRule},
+  blocks:{
+    play:'Schat hoeveel blokjes er naast, achter en boven elkaar in de bak passen. Geef het totale aantal, inclusief het blokje dat er al in zit. Er blijft geen ruimte over.',
+    score:'Elke 1% verschil met het totale aantal kost 10 punten.'},
+  candy:{
+    play:'Schat welk percentage van alle snoepjes de gevraagde kleur heeft. Die snoepjes herken je ook aan een ster. Na afloop komen ze vooraan te liggen.',
+    score:'Elke 0,1 procentpunt verschil kost 2 punten. Kies je 40% en is het 45%, dan krijg je 900 punten.'},
+  middle:{
+    play:'Tik op het gezamenlijke middelpunt van de drie knikkers. Ze wegen evenveel. Denk aan een driehoek met in elke hoek een knikker. Waar zou die driehoek in balans zijn?',
+    score:pointRule},
+  roll:{
+    play:'Het lint rolt vanaf het groene punt naar rechts. Sleep de pijl naar de plek waar het rode uiteinde komt als het lint helemaal is uitgerold.',
+    score:lengthRule},
+  lever:{
+    play:'Schuif het rechter gewicht tot de wip in evenwicht is. De getallen geven het gewicht in kilo’s aan. Een zwaarder gewicht moet dichter bij het draaipunt staan.',
+    score:'Aan beide kanten moet het gewicht maal de afstand tot het draaipunt gelijk zijn. Elke 1% van de rechterhelft die je ernaast zit, kost 20 punten.'}
+};
 
 const ropeStart=-218,ropeSpan=436,ropeY=19,handleY=90;
 const ropeShapes=[
@@ -305,7 +434,7 @@ function makeRopeRound(seed,offset){
   return {mode:'rope',title:'Aan het lijntje',name:'Touw en vlag',emoji:'🧵',links,target,
     minimum:0,maximum:1000,start:645,box:{left:-236,right:236,top:-118,bottom:118},
     prompt:'Waar eindigt het touw als je het strak trekt? Zet daar de vlag.',
-    rule:'Je mag er 1% van de schuiflijn naast zitten voor 1.000 punten. Daarna kost elk extra procentpunt 20 punten. De score stopt bij 0.'};
+    rule:gameHelp.rope.score};
 }
 
 function makeEstimates(seed) {
@@ -322,7 +451,7 @@ function makeEstimates(seed) {
     minimum:1,maximum:120,start:35,unit:'knikkers',box:{left:-75,right:75,top:-113,bottom:110}};
   jar.top=Math.min(...marbles.map(m=>m.y))-23;
   jar.prompt='Hoeveel knikkers zitten er in de pot? Draai hem gerust rond voordat je kiest.';
-  jar.rule='Precies goed levert 1.000 punten op. Elke 1% afwijking van het werkelijke aantal kost 10 punten. Twee knikkers ernaast bij 10 kost dus 200 punten, bij 100 kost het 20 punten. We ronden de score af op hele punten. Bij 100% afwijking of meer krijg je 0 punten.';
+  jar.rule=gameHelp.jar.score;
   return [rope,water,jar];
 }
 
@@ -532,7 +661,7 @@ function makeWaterRound(rng,offset,pair){
   return {mode:'water',emoji:'💧',revision:2,title:'Tot de rand',name:'Van glas naar vaas',source,dest,amount,startLevel,endLevel,spillStart,spillEnd,
     minimum:0,maximum:1000,start:500,target:Math.round(endLevel*1000),box:{left:-197,right:187,top:-105,bottom:112},
     prompt:'Al het water uit het linker glas gaat in de vaas rechts. Waar komt het water te staan? Zet daar je streep.',
-    rule:'Beide vormen zijn rond en op dezelfde schaal getekend. Vergelijk hun breedte op verschillende hoogtes. Na het overgieten meten we het verschil tussen jouw streep en het water. Elke 1% van de vaashoogte verschil kost 20 van de 1.000 punten. De score stopt bij 0.'};
+    rule:gameHelp.water.score};
 }
 function radiusAt(profile,h){
   const i=Math.min(profile.length-2,Math.floor(clamp(h,0,1)*(profile.length-1)));
@@ -625,10 +754,10 @@ function drawWater(c,r,s,t){
     c.beginPath();c.moveTo(frame.lipX,frame.lipY);
     c.bezierCurveTo(frame.lipX+10,frame.lipY+2,vaseRight,frame.lipY+12,vaseRight,actualY);
     c.save();c.lineCap='round';c.strokeStyle='#378aa1';c.lineWidth=6;c.stroke();
-    if(!reducedMotion.matches){c.setLineDash([6,12]);c.lineDashOffset=-t*230;}
+    c.setLineDash([6,12]);c.lineDashOffset=-t*230;
     c.lineWidth=2;c.strokeStyle='#a5e3eb';c.stroke();
     c.restore();
-    const ripple=reducedMotion.matches?0:(1-Math.cos(t*Math.PI*18))/2;
+    const ripple=(1-Math.cos(t*Math.PI*18))/2;
     oval(c,vaseRight,actualY,3+6*ripple,1+ripple,0,'#a5e3eb');
   }
   paintGlass(c,r.source,frame.x,frame.y,frame.angle,frame.plane,frame.remaining>0);
@@ -690,11 +819,11 @@ function drawJar(c,r,s,t){
     const localX=x*(1-slide)+slide*x*.22,localY=y*(1-slide)+(r.top-centerY)*slide;
     const exitX=xJar+localX*Math.cos(tilt)-localY*Math.sin(tilt);
     const exitY=localX*Math.sin(tilt)+localY*Math.cos(tilt);
-    const hop=reducedMotion.matches?0:22*Math.sin(roll*Math.PI);
+    const hop=22*Math.sin(roll*Math.PI);
     return {m,x:exitX+(destX-exitX)*roll,y:exitY+(destY-exitY)*roll-hop,depth,radius:11.35-2.85*roll,travel};
   });
   balls.sort((a,b)=>a.depth-b.depth);
-  const rotation=reducedMotion.matches?1:8;
+  const rotation=8;
   for(const b of balls)drawItem(c,b,r.item,angle+b.travel*rotation);
   if(phase<.99){
     c.save();c.globalAlpha=1-phase;c.translate(xJar,0);c.rotate(tilt);c.translate(0,-centerY);
@@ -714,10 +843,22 @@ function drawEstimate(c,r,s,t){
 
 const $ = id => document.getElementById(id);
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+function smooth(t,start=0,end=1){
+  const x=clamp((t-start)/(end-start),0,1);
+  return x*x*(3-2*x);
+}
 const nl = n => n.toLocaleString('nl-NL');
 const decimal = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 1 });
 const amsterdam = { timeZone: 'Europe/Amsterdam' };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionKey='raadmaarraak-animatie';
+try{$('auto-play').checked=localStorage.getItem(motionKey)==='aan'}catch{}
+$('auto-play').addEventListener('change',()=>{
+  try{
+    if($('auto-play').checked)localStorage.setItem(motionKey,'aan');
+    else localStorage.removeItem(motionKey);
+  }catch{}
+});
 const publicURL = document.querySelector('link[rel="canonical"]').href;
 const dayFormat = new Intl.DateTimeFormat('sv-SE', amsterdam);
 const today = dayFormat.format(new Date());
@@ -1091,7 +1232,7 @@ function jarRound(rng,turn){
   return {item,emoji,unit,single,marbles,target,name:unit[0].toUpperCase()+unit.slice(1),
     top:Math.min(...marbles.map(m=>m.y))-23,minimum:1,maximum:125,start:45,box:{left:-75,right:75,top:-113,bottom:110},
     prompt:'Hoeveel '+unit+' zitten er in de pot? Draai hem gerust rond.',
-    rule:'Elke procent afwijking van het werkelijke aantal kost 10 punten. Na afloop kun je de '+unit+' natellen in rijen van tien.'};
+    rule:gameHelp.jar.score};
 }
 function drawItem(c,b,item,angle){
   const {x,y,radius:r,m}=b;
@@ -1159,13 +1300,22 @@ function drawExtra(c,r,s,t){
   if(r.control==='point'){
     if(s.locked){
       const p=r.center;
-      c.save();c.globalAlpha=t;c.setLineDash([4,5]);stroke(c,s.p.x,s.p.y,p.x,p.y,ink,2);c.restore();
+      const progress=smooth(t,.1,.76);
+      c.save();c.setLineDash([4,5]);stroke(c,s.p.x,s.p.y,s.p.x+(p.x-s.p.x)*progress,s.p.y+(p.y-s.p.y)*progress,ink,2);c.restore();
       marker(s.p,'',false);
-      c.save();c.globalAlpha=t;oval(c,p.x,p.y,10,10,0,ink);oval(c,p.x,p.y,7.5,7.5,0,'#ff7450');
+      targetPulse(p,t);
+      c.save();c.globalAlpha=smooth(t,.52,.78);oval(c,p.x,p.y,10,10,0,ink);oval(c,p.x,p.y,7.5,7.5,0,'#ff7450');
       oval(c,p.x,p.y,2,2,0,ink);c.restore();
     }else if(s.p)marker(s.p,'',true);
   }
   c.restore();
+}
+function targetPulse(p,t){
+  const f=smooth(t,.53,1);
+  if(f===0||f===1)return;
+  c.save();c.globalAlpha=.85*Math.sin(Math.PI*f);
+  c.beginPath();c.arc(p.x,p.y,(6+22*f)/view.k,0,Math.PI*2);
+  c.lineWidth=2/view.k;c.strokeStyle='#b13c24';c.stroke();c.restore();
 }
 function dashed(c,x,y,u,v,color=ink,w=2){
   c.save();c.setLineDash([6,6]);stroke(c,x,y,u,v,color,w);c.restore();
@@ -1183,7 +1333,7 @@ function stopwatch(rng){
   return {control:'time',name:'Stopwatch',minimum:0,maximum:target+5000,start:0,target,
     format:seconds,startText:'Start',stopText:'Stop!',
     prompt:'Stop de klok na '+decimal(target/1000)+' seconden. Na één seconde verdwijnt de tijd.',
-    rule:'Binnen 0,05 seconde verdien je 1.000 punten. Daarna kost elke 0,01 seconde 5 punten.',
+    rule:gameHelp.clock.score,
     loss:diff=>Math.max(0,diff-50)*.5,detail:x=>seconds(x)+' · '+timeDetail(x-target,50),
     draw(c,s,t,elapsed){
       c.save();c.translate(0,10);
@@ -1194,6 +1344,14 @@ function stopwatch(rng){
         c.rotate(Math.PI/30);stroke(c,0,-84,0,i%5?-80:-73,i%5?'#8f988c':ink,i%5?1.5:3);
       }
       const time=s.locked?s.value:elapsed,hidden=!s.locked&&time>=1000;
+      if(s.locked){
+        const from=time*Math.PI/5000-Math.PI/2,to=target*Math.PI/5000-Math.PI/2;
+        const end=from+(to-from)*smooth(t,0,.78);
+        c.save();c.beginPath();c.arc(0,0,69,from,end,to<from);
+        c.strokeStyle='#47857177';c.lineWidth=9;c.stroke();
+        c.globalAlpha=smooth(t,.55,.8);
+        disk(c,69*Math.cos(to),69*Math.sin(to),6,'#61a788');c.restore();
+      }
       if(!hidden){
         c.save();c.rotate(Math.PI*2*time/10000);stroke(c,0,14,0,-69,'#d85239',4);c.restore();
         disk(c,0,0,6,'#ef683e');
@@ -1229,19 +1387,23 @@ function spatialRound(mode,rng){
   }[mode];
   const flowers=Array.from({length:34},()=>[rng()*532-266,rng()*324-162,rng()*6,rng()>.5]);
   return {name:info[0],prompt:info[1],center,control:'point',size:520,
-    rule:'Wit is jouw prik, rood de juiste plek. Elke 1% van de breedte van het speelvlak kost 20 punten.',
+    rule:pointRule,
     draw(c,s,t){
       if(mode==='mirror'){
         const l=point(-320,0),r=point(320,0);
         stroke(c,l.x,l.y,r.x,r.y,'#266481',6);stroke(c,l.x,l.y-2,r.x,r.y-2,'#effafa',2);
-        if(s.locked)dashed(c,source.x,source.y,source.x+t*(center.x-source.x),source.y+t*(center.y-source.y));
+        if(s.locked){
+          const f=smooth(t,0,.72);
+          dashed(c,source.x,source.y,source.x+f*(center.x-source.x),source.y+f*(center.y-source.y));
+        }
         disk(c,source.x,source.y,13,'#ea684f');disk(c,source.x-3,source.y-4,3.8,'#ffcca5',null);
       }else if(mode==='middle'){
         for(let i=0;i<3;i++){
           const p=tri[i],q=tri[(i+1)%3],w=tri[(i+2)%3];
           if(s.locked){
-            c.save();c.globalAlpha=t;stroke(c,p.x,p.y,q.x,q.y,'#5d7269',1.8);
-            dashed(c,p.x,p.y,(q.x+w.x)/2,(q.y+w.y)/2);c.restore();
+            const f=smooth(t,.08*i,.68+.08*i);
+            c.save();c.globalAlpha=smooth(t,0,.42);stroke(c,p.x,p.y,q.x,q.y,'#5d7269',1.8);
+            dashed(c,p.x,p.y,p.x+f*((q.x+w.x)/2-p.x),p.y+f*((q.y+w.y)/2-p.y));c.restore();
           }
           drawMarble(c,p.x,p.y,16,{color:[0,1,3][i],twist:i*2},.8);
         }
@@ -1256,7 +1418,9 @@ function spatialRound(mode,rng){
         else if(!s.seen&&!s.locked){
           rounded(c,-55,-39,110,78,38,'#fff7da',ink,2);
           c.save();c.scale(1.7,1.7);drawBee(c,0,2);c.restore();
-        }else if(s.locked)drawBee(c,center.x,center.y);
+        }else if(s.locked){
+          c.save();c.globalAlpha=smooth(t,.32,.7);drawBee(c,center.x,center.y);c.restore();
+        }
       }
     }};
 }
@@ -1267,7 +1431,7 @@ function shadowRound(rng){
   return {name:'Boom en paaltje',control:'axis',target,minimum:0,maximum:383,start:175,
     format:v=>decimal(v/3.83)+'% van de lijn',read:p=>p.x-tree,
     prompt:'Waar eindigt de schaduw van de boom? Het paaltje rechts staat in dezelfde zon.',
-    rule:'De boom en het paaltje staan rechtop. Hun schaduwen zijn evenredig met hun hoogte. Elke 1% van de lijn verschil kost 20 punten.',
+    rule:gameHelp.shadow.score,
     loss:diff=>2000*diff/383,detail:x=>x===target?'Precies raak!':decimal(Math.abs(x-target)/3.83)+'% te '+(x<target?'kort':'lang'),
     draw(c,s,t){
       c.fillStyle='#98b97a';c.fillRect(-260,26,520,220);
@@ -1280,6 +1444,7 @@ function shadowRound(rng){
       stroke(c,post,y,post+57*ratio,y,'#485d46',8);
       rounded(c,post-5,y-57,10,57,2,'#a2673b','#523a25');
       if(s.locked){
+        t=smooth(t,0,.92);
         const x=tree+target*t;
         stroke(c,tree,ground,x,ground,'#425c42',6);
         oval(c,tree+target*t*.76,ground,target*t*.24,12,0,'#526848');
@@ -1301,7 +1466,7 @@ function balloonRound(rng,turn){
   return {control:'slider',name:'Ballon',minimum:200,maximum:1120,start:470,target,
     prompt:'Blaas de ballon op tot het gekleurde deel even groot is als de vorm links. Het tuitje telt niet mee.',
     format:v=>decimal((v-200)/9.2)+'% opgeblazen',
-    rule:'Per procent verschil in oppervlakte gaan er 10 punten af. De stippellijn laat achteraf de juiste maat zien.',
+    rule:gameHelp.balloon.score,
     loss:(diff,v)=>1000*Math.abs(1-(v/target)**2),
     detail:v=>v===target?'Precies raak!':decimal(Math.abs(1-(v/target)**2)*100)+'% te '+(v>target?'groot':'klein'),
     draw(c,s,t){
@@ -1310,7 +1475,10 @@ function balloonRound(rng,turn){
       c.beginPath();c.moveTo(x,y+h);c.bezierCurveTo(x+13,y+h+16,x-12,106,x+2,138);c.strokeStyle=ink;c.lineWidth=1.6;c.stroke();
       trace(c,[pt(x,y+h-3),pt(x-7,y+h+8),pt(x+7,y+h+8)],'#d95548',ink);
       oval(c,x,y,h*.86,h,0,'#e76861');oval(c,x-h*.37,y-h*.51,h*.12,h*.21,.48,'#ffd3b9');
-      if(s.locked){c.globalAlpha=t;c.setLineDash([6,5]);c.beginPath();c.ellipse(x,y,target*.086,target*.1,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=3;c.stroke()}
+      if(s.locked){
+        const size=h+(target/10-h)*smooth(t,.1,.85);
+        c.globalAlpha=smooth(t,0,.2);c.setLineDash([6,5]);c.beginPath();c.ellipse(x,y,size*.86,size,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=3;c.stroke();
+      }
     }};
 }
 function blocksRound(rng){
@@ -1327,7 +1495,7 @@ function blocksRound(rng){
   }
   return {control:'slider',name:'Blokjes in een bak',minimum:1,maximum:150,start:45,target,
     prompt:'Hoeveel van deze blokjes passen er in de hele bak, inclusief het blokje dat er al in zit?',
-    format:v=>v+(v===1?' blokje':' blokjes'),rule:'De blokjes passen precies, zonder tussenruimte. Elke procent afwijking van het totale aantal kost 10 punten.',
+    format:v=>v+(v===1?' blokje':' blokjes'),rule:gameHelp.blocks.score,
     loss:d=>1000*d/target,detail:v=>'Jij '+v+' · '+wide+' × '+deep+' × '+high+' = '+target,
     duration:1300,draw(c,s,t){
       const o=p(0,0,0);
@@ -1354,11 +1522,11 @@ function candyRound(rng,turn){
   });
   return {control:'slider',name:'Snoepjes',minimum:0,maximum:1000,start:500,target,
     prompt:'Welk percentage van de snoepjes heeft een '+label+' kleur? Dat zijn de snoepjes met een ster.',
-    format:v=>decimal(v/10)+'%',rule:'Elke 0,1 procentpunt verschil kost 2 punten. Na afloop staan de snoepjes met een ster vooraan.',
+    format:v=>decimal(v/10)+'%',rule:gameHelp.candy.score,
     loss:d=>2*d,detail:v=>hits+' van '+count+' = '+decimal(target/10)+'% · jij '+decimal(v/10)+'%',
     draw(c,s,t){
-      const f=t*t*(3-2*t);
       sweets.forEach((v,i)=>{
+        const f=smooth(t,i/count*.28,.69+i/count*.28);
         const x=v.x*(1-f)+(i%12-5.5)*35*f,y=v.y*(1-f)+(Math.floor(i/12)-3.5)*31*f;
         oval(c,x+1,y+2,14,12,v.angle,'#55433455');
         disk(c,x,y,12.7,colors[v.color],'#513d32',1.3);
@@ -1383,11 +1551,11 @@ function rollRound(rng){
   return {control:'axis',name:'Opgerold lint',target,minimum:0,maximum:426,start:230,duration:1850,
     prompt:'Hoe ver komt het opgerolde lint? Zet de pijl waar het uiteinde komt als je het helemaal uitrolt.',
     read:p=>p.x-start,format:v=>decimal(v/4.26)+'% van de lijn',loss:d=>2000*Math.max(0,d/426-.01),
-    rule:'Het lint rolt vanaf het groene punt naar rechts. De eerste 1% van de lijn mag je ernaast zitten. Daarna kost elk procentpunt 20 punten.',
+    rule:gameHelp.roll.score,
     detail:v=>Math.abs(v-target)<=4?'Raak!':decimal(Math.abs(v-target)/4.26)+'% te '+(v>target?'ver':'kort'),
     draw(c,s,t){
       dashed(c,start,base,213,base,'#746754');
-      const k=Math.floor(t*n),a=chain[Math.min(n-1,k)].angle;
+      const k=Math.floor(smooth(t)*n),a=chain[Math.min(n-1,k)].angle;
       let x=start,y=base;
       const path=new Path2D();path.moveTo(x,y);
       chain.forEach((part,i)=>{
@@ -1408,10 +1576,10 @@ function leverRound(rng){
   return {control:'axis',name:'Twee gewichten',minimum:0,maximum:210,start:120,target,
     format:v=>decimal(v/2.1)+'% van de rechterhelft',read:p=>p.x,
     prompt:'Schuif het rechter gewicht tot de wip in evenwicht is. Het getal geeft het gewicht in kilo’s aan.',
-    rule:'Gewicht maal afstand tot het midden moet aan beide kanten gelijk zijn. Elk procent verschil van de rechterhelft kost 20 punten.',
+    rule:gameHelp.lever.score,
     loss:d=>2000*d/210,detail:v=>v===target?'In evenwicht!':decimal(Math.abs(v-target)/2.1)+'% te '+(v>target?'ver':'dichtbij'),
     draw(c,s,t){
-      const angle=Math.atan((s.value-target)/125)*.25*t;
+      const angle=Math.atan((s.value-target)/125)*.25*(smooth(t,0,.68)+.09*Math.sin(smooth(t,.36,1)*Math.PI));
       oval(c,0,78,94,10,0,'#4054452a');
       trace(c,[pt(0,9),pt(43,77),pt(-43,77)],'#517869',ink,2.4);
       c.save();c.translate(0,9);c.rotate(angle);
@@ -1424,7 +1592,7 @@ function leverRound(rng){
         rounded(c,-21,-h,42,h,6,bg,ink,2.5);caption(c,num,0,-h/2,ink,23);c.restore();
       }
       weight(-dist,fixed,'#e9b360');weight(s.value,move,'#fa8a69');disk(c,0,0,7,'#f3eacc');
-      if(s.locked){dashed(c,target,-12,target,-82,'#305144',3);disk(c,target,-13,5,'#91ce8b')}
+      if(s.locked){c.globalAlpha=smooth(t,.48,.9);dashed(c,target,-12,target,-82,'#305144',3);disk(c,target,-13,5,'#91ce8b')}
       else pointerMark(c,s.value,8);
       c.restore();
     }};
@@ -1479,7 +1647,7 @@ function bankShot(rand){
   return {svg,control:'axis',name:'Biljart',minimum:40,maximum:600,start:320,target:d,
     read:p=>320+p.x*640/520,format:x=>decimal((x-40)/5.6)+'% van de band',
     prompt:'Waar raakt de bal de onderste band? Sleep de pijl naar die plek.',
-    rule:'De bal kaatst onder dezelfde hoek terug. Binnen vier van de 560 stapjes krijg je 1.000 punten. Elk stapje verder kost 4 punten.',
+    rule:gameHelp.billiard.score,
     duration:1120,loss:diff=>4*Math.max(0,diff-4),
     detail:x=>Math.abs(x-d)<=4?'Precies raak!':decimal(Math.abs(x-d)/5.6)+'% te ver naar '+(x<d?'links':'rechts'),
     display:(s,t)=>animate(s.locked?t:0,s.value)};
@@ -1536,12 +1704,12 @@ function tunnel(rand){
   return {svg,control:'time',name:'Stoomtrein',minimum:0,maximum:Math.ceil((629-start)*1000/speed),start:0,target:ms,
     format:seconds,startText:'Start de trein',stopText:'Nu!',
     prompt:'Tik op ‘Nu!’ zodra de voorkant van de trein onder de vlag is. Hij rijdt steeds even snel.',
-    rule:'Tot 0,04 seconde te vroeg of te laat krijg je 1.000 punten. Daarna kost elke 0,01 seconde 10 punten.',
+    rule:gameHelp.train.score,
     loss:diff=>Math.max(0,diff-40),detail:x=>timeDetail(x-ms,40),
     display(s,t,elapsed){
       const x=Math.min(629,start+speed*(s.locked?s.value:elapsed)/1000);
-      show(x);get('#mount').setAttribute('opacity',s.locked?1-.84*t:1);
-      get('#train-gap').setAttribute('d',s.locked?'M'+x+' 229v12m0 -6H'+target+'m0 -6v12':'');
+      show(x);get('#mount').setAttribute('opacity',s.locked?1-.84*smooth(t,0,.78):1);
+      get('#train-gap').setAttribute('d',s.locked?'M'+x+' 229v12m0 -6H'+(x+(target-x)*smooth(t,.15,.9))+'m0 -6v12':'');
     }};
 }
 
@@ -1581,10 +1749,23 @@ const themes={'0101':['Nieuwjaar','✨','#f2ddb2'],'0214':['Valentijnsdag','♥'
   '1205':['Sinterklaas','🎁','#f6cfc0'],'1225':['Kerstmis','🎄','#cde1d6'],
   '1226':['Tweede kerstdag','❄','#cde1d6'],'1231':['Oudjaarsdag','✨','#f2ddb2']};
 const practice=Object.hasOwn(games,openedURL.searchParams.get('oefen'))?openedURL.searchParams.get('oefen'):null;
-let practiceTurn=['cut','balance'].includes(practice)?0:Math.floor(Math.random()*50000);
+let practiceTurn=Math.floor(Math.random()*50000);
+const shapeCount=practice==='cut'?extraFoods.length+foods.length:
+  practice==='balance'?silhouettes.length+woodenShapes.length:0;
+let shapeOrder=[],lastShape;
 function practiceRound(){
-  const first=practiceTurn;
-  return newRound(practice,Math.floor(Math.random()*2147483647),first);
+  const seed=Math.floor(Math.random()*2147483647);
+  let turn=practiceTurn++;
+  if(shapeCount){
+    if(!shapeOrder.length){
+      shapeOrder=shuffled(Array.from({length:shapeCount},(_,i)=>i),seed);
+      if(shapeOrder[0]===lastShape)[shapeOrder[0],shapeOrder[1]]=[shapeOrder[1],shapeOrder[0]];
+    }
+    lastShape=shapeOrder.shift();
+    // Keep changing the requested fraction when a food returns in a later shuffle.
+    turn=lastShape+shapeCount*Math.floor(turn/shapeCount);
+  }
+  return newRound(practice,seed,turn);
 }
 function dailyRounds(seed){
   if(seed>=release)return agenda(seed).map(({mode,turn})=>newRound(mode,seed,turn));
@@ -1862,22 +2043,56 @@ function layoutLabels(r,s,line){
   }
   c.restore();return labels;
 }
-function drawPieceLabels(r,s,line){
+function drawPieceLabels(r,s,line,gap){
+  if(animation<=.54)return;
   cutLabels??=layoutLabels(r,s,line);
   for(const label of cutLabels){
     const {dir,anchor,pos,w,h,fontSize,text}=label;
-    c.save();c.translate(line.nx*dir*8*animation,line.ny*dir*8*animation);
+    const show=smooth(animation,dir<0?.54:.64,dir<0?.86:.96);
+    c.save();c.translate(line.nx*dir*gap,line.ny*dir*gap);
+    c.globalAlpha=show;
     if(label.outside){
       stroke(c,anchor.x,anchor.y,pos.x,pos.y,ink,1.5/view.k);
       oval(c,anchor.x,anchor.y,2/view.k,2/view.k,0,ink);
     }
     const dark=label.area>=r.center.area*.5;
+    const scale=.8+.2*show+.09*Math.sin(show*Math.PI);
+    c.translate(pos.x,pos.y);c.scale(scale,scale);c.translate(-pos.x,-pos.y);
     c.beginPath();c.roundRect(pos.x-w/2,pos.y-h/2,w,h,h/2);
     c.fillStyle=dark?ink:'#fffdf4';c.fill();c.strokeStyle=ink;c.lineWidth=1/view.k;c.stroke();
     c.fillStyle=dark?'#fffdf4':ink;c.textAlign='center';c.textBaseline='middle';
     c.font='700 '+fontSize/view.k+'px Arial, sans-serif';c.fillText(text,pos.x,pos.y+.5/view.k);
     c.restore();
   }
+}
+function drawCut(r,s,line){
+  const gap=9*smooth(animation,.25,.73);
+  if(gap===0)drawArt(r);
+  else{
+    const box=[pt(-280,-175),pt(280,-175),pt(280,175),pt(-280,175)];
+    for(const dir of [-1,1]){
+      const clip=half(box,s.a,s.b,dir);
+      if(!clip.length)continue;
+      c.save();c.translate(line.nx*dir*gap,line.ny*dir*gap);drawPath(c,clip);c.clip();drawArt(r);c.restore();
+    }
+  }
+  if(animation<.46){
+    // Trace the whole cut, even when both handles are inside the food.
+    const dx=line.ny,dy=-line.nx;
+    const along=p=>(p.x-s.a.x)*dx+(p.y-s.a.y)*dy;
+    const bounds=r.poly.map(along);
+    const start=Math.min(0,...bounds)-10,end=Math.max(along(s.b),...bounds)+10;
+    const head=start+(end-start)*smooth(animation,0,.37);
+    const x=s.a.x+head*dx,y=s.a.y+head*dy;
+    c.save();c.globalAlpha=1-smooth(animation,.24,.46);
+    c.save();c.setLineDash([6/view.k,5/view.k]);
+    stroke(c,line.a.x,line.a.y,line.b.x,line.b.y,ink,2/view.k);c.restore();
+    c.lineCap='round';
+    stroke(c,s.a.x+start*dx,s.a.y+start*dy,x,y,'#fffdf2',3/view.k);
+    disk(c,x,y,4.2/view.k,'#fffdf2',ink,1.3/view.k);
+    c.restore();
+  }
+  drawPieceLabels(r,s,line,gap);
 }
 function draw(){
   if(!view.w||!view.h)return;
@@ -1887,15 +2102,7 @@ function draw(){
   const r=rounds[index],s=states[index],line=r.mode==='cut'?lineEnds(s.a,s.b):null;
   if(r.control){drawExtra(c,r,s,animation);return;}
   if(isEstimate(r)){drawEstimate(c,r,s,animation);return;}
-  if(s.locked && line){
-    const box=[pt(-280,-175),pt(280,-175),pt(280,175),pt(-280,175)];
-    for(const dir of [-1,1]){
-      const clip=half(box,s.a,s.b,dir);
-      if(!clip.length)continue;
-      c.save();c.translate(line.nx*dir*8*animation,line.ny*dir*8*animation);drawPath(c,clip);c.clip();drawArt(r);c.restore();
-    }
-    drawPieceLabels(r,s,line);
-  }else drawArt(r);
+  if(s.locked && line)drawCut(r,s,line);else drawArt(r);
   if(r.mode==='cut'&&!s.locked){
     if(line){
       c.save();c.setLineDash([6/view.k,5/view.k]);c.lineWidth=2/view.k;
@@ -1905,13 +2112,15 @@ function draw(){
   }
   if(r.mode==='balance' && s.p){
     if(s.locked){
-      const progress=reducedMotion.matches?1:Math.min(1,animation/.68);
+      const progress=smooth(animation,.04,.68);
       const x=s.p.x+(r.center.x-s.p.x)*progress,y=s.p.y+(r.center.y-s.p.y)*progress;
-      c.save();c.globalAlpha=reducedMotion.matches?animation:1;
-      c.setLineDash([4/view.k,3/view.k]);stroke(c,s.p.x,s.p.y,x,y,ink,2/view.k);c.restore();
-      if(!r.tolerance)marker(s.p,'',false);
       c.save();
-      c.globalAlpha=reducedMotion.matches?animation:clamp((animation-.44)/.56,0,1);
+      c.setLineDash([4/view.k,3/view.k]);stroke(c,s.p.x,s.p.y,x,y,ink,2/view.k);c.restore();
+      if(r.tolerance)disk(c,s.p.x,s.p.y,4/view.k,'#fffdf1',ink,1.5/view.k);
+      else marker(s.p,'',false);
+      targetPulse(r.center,animation);
+      c.save();
+      c.globalAlpha=smooth(animation,.48,.77);
       if(r.tolerance){
         const {x,y}=r.center,a=r.size*r.tolerance,u=1/view.k;
         const radius=Math.max(9*u,a+4*u);
@@ -1979,25 +2188,17 @@ function chooseGame(){
   if(run){stopTime();controls()}
   const list=Object.entries(games).map(([id,[name,emoji]])=>
     '<a href="?oefen='+id+'"><span aria-hidden="true">'+emoji+'</span>'+name+'</a>').join('');
-  openDialog('Vrij spelen','<p>Kies een spelletje en probeer zo veel varianten als je wilt. Je dagscore blijft staan.</p><div class="picker">'+list+'</div>');
+  openDialog('Vrij spelen','<p>Kies een spelletje. Je krijgt elke ronde vanzelf een nieuwe opgave. Je dagscore blijft staan.</p><div class="picker">'+list+'</div>');
 }
 $('free-play').addEventListener('click',chooseGame);
 $('pick-another').addEventListener('click',chooseGame);
+$('continue-free').addEventListener('click',chooseGame);
 if(practice){
   document.body.classList.add('practice');
   $('practice-note').hidden=$('practice-tools').hidden=false;
   $('free-play').textContent='Ander spel';
   $('return-day').href=location.pathname;
   $('game-date').textContent='Oefenronde';
-  if(practice==='balance'||practice==='cut'){
-    const list=practice==='balance'?[...silhouettes.map(s=>s[0]),...woodenShapes.map(s=>s[1])]:
-      [...extraFoods,...foods].map(s=>s[1]);
-    $('shape-tools').hidden=false;
-    list.forEach((name,i)=>$('shape-list').add(new Option(name,String(i))));
-    $('shape-list').addEventListener('change',()=>{
-      practiceTurn=Number($('shape-list').value)-1;nextPractice();
-    });
-  }
 }else{
   const theme=themes[day.slice(5).replace('-','')];
   if(theme){
@@ -2008,9 +2209,7 @@ if(practice){
   }
 }
 function nextPractice(){
-  practiceTurn++;
   rounds[0]=practiceRound();
-  if(!$('shape-tools').hidden)$('shape-list').selectedIndex=cycle(practiceTurn,$('shape-list').length);
   rounds[0].art=makeArt(rounds[0]);
   states[0]=initial(rounds[0]);selectRound(0,true);
 }
@@ -2035,6 +2234,7 @@ function extraInfo(r,s){
 
 function controls(){
   const s=states[index],r=rounds[index],cut=r.mode==='cut';
+  if(animation<1){draw();return;}
   $('point-a').setAttribute('aria-pressed',String(s.active===0));
   $('point-b').setAttribute('aria-pressed',String(s.active===1));
   $('action').disabled=!s.locked && (cut?Math.hypot(s.a.x-s.b.x,s.a.y-s.b.y)<3:(r.mode==='balance'||r.control==='point')&&!s.p);
@@ -2096,6 +2296,14 @@ function scoreInfo(r,s){
   const detail=decimal(error)+'% ernaast · rood is het zwaartepunt';
   return {detail,explanation:'De afstand tussen jouw prik (wit) en het zwaartepunt (rood) is '+measured+'% van de '+dimension+'. Elke 1% afstand kost 20 punten. We ronden de eindscore af op hele punten.'+(error>=50?' De laagste score is 0.':'')};
 }
+const revealText={
+  cut:'Hoe groot zijn de stukken?',balance:'Waar ligt het zwaartepunt?',rope:'Het touw trekt strak…',
+  water:'Even overgieten…',jar:'De pot gaat leeg…',billiard:'De bal rolt…',
+  train:'Achter de heuvel…',clock:'Jouw tijd…',shadow:'De schaduw valt…',
+  bee:'Daar is de bij!',mirror:'De stip spiegelt…',middle:'Waar kruisen de lijnen?',
+  balloon:'Hoe groot moest de ballon zijn?',blocks:'Laag voor laag…',candy:'Even sorteren…',
+  roll:'Het lint rolt uit…',lever:'Blijft de wip in balans?'
+};
 function render(){
   const r=rounds[index],s=states[index],cut=r.mode==='cut',balance=r.mode==='balance';
   const flag=(r.mode==='rope'||r.control==='axis')&&!s.locked;
@@ -2137,9 +2345,15 @@ function render(){
   $('flag-left').setAttribute('aria-label',axisName+' naar links');
   $('flag-right').setAttribute('aria-label',axisName+' naar rechts');
   $('zoom-bar').hidden=!balance;$('turn-bar').hidden=r.mode!=='jar'||s.locked;
-  $('show-answer').hidden=!(s.locked&&r.tolerance);
+  const revealing=animation<1;
+  field.parentElement.classList.toggle('revealing',revealing);
+  $('progress').hidden=!revealing;
+  $('watch').hidden=!s.locked||revealing;
+  $('watch').disabled=false;
+  $('auto-motion').hidden=!reducedMotion.matches;
+  $('show-answer').hidden=!(s.locked&&r.tolerance&&!revealing);
   $('zoom-hint').hidden=!$('show-answer').hidden;
-  $('balance-target').hidden=!(s.locked&&r.tolerance);
+  $('balance-target').hidden=$('show-answer').hidden;
   if(!$('balance-target').hidden){
     const inside=(poly,p)=>poly.reduce((inside,a,i)=>{
       const b=poly[(i+1)%poly.length];
@@ -2157,9 +2371,11 @@ function render(){
     $('estimate').min=r.minimum;$('estimate').max=r.maximum;
     $('estimate-label').textContent=r.mode==='water'?'Jouw waterlijn':'Jouw schatting';
   }
-  if((r.mode==='rope'||r.mode==='billiard'||r.mode==='roll')&&s.locked&&animation<1){
+  if(revealing){
     $('action').disabled=true;
-    $('feedback').hidden=false;$('points').textContent=r.mode==='rope'?'Even trekken…':r.mode==='roll'?'Even uitrollen…':'De bal rolt…';$('detail').textContent='';
+    $('action').textContent=revealText[r.mode];
+    $('feedback').hidden=true;
+    $('progress').style.transform='scaleX(0)';
     draw();return;
   }
   const info=scoreInfo(r,s);
@@ -2171,11 +2387,12 @@ function render(){
     $('calculation').textContent='1.000 − '+nl(1000-score)+' = '+nl(score)+' punten';
     $('action').textContent=practice?'Nieuwe variant':states.every(x=>x.locked)?'Bekijk dagscore':'Volgende ronde';
   }
-  $('open-result').hidden=!states.every(state=>state.locked);
+  $('open-result').hidden=$('continue-free').hidden=!!practice||!states.every(state=>state.locked);
   drawNav();controls();
 }
 function selectRound(i,scroll=false){
   stopTime();
+  document.body.classList.remove('scored');
   $('score-guide').open=false;
   for(const id of contacts.keys())if(board.hasPointerCapture(id))board.releasePointerCapture(id);
   if(drag && board.hasPointerCapture(drag.id))board.releasePointerCapture(drag.id);
@@ -2419,28 +2636,56 @@ function reveal(){
   if(r.mode==='rope')replacedGuess=false;
   s.locked=true;save();
   countGuess(r,s);
+  playAnswer(false);
+}
+function playAnswer(replay){
+  const s=states[index],r=rounds[index];
+  if(!s.locked||animation<1)return;
   if(r.mode==='balance' && [s.p,r.center].some(p=>Math.abs(p.x-view.cx)*view.k>view.w/2-15||Math.abs(p.y-view.cy)*view.k>view.h/2-15))positionView(1,0,0);
   cancelAnimationFrame(animationId);
-  animation=reducedMotion.matches?1:0;render();
+  const still=reducedMotion.matches&&!$('auto-play').checked&&!replay;
+  const bar=$('action').parentElement;
+  const height=bar.getBoundingClientRect().bottom-$('field').getBoundingClientRect().bottom;
+  animation=still?1:0;
+  if(replay){
+    $('watch').disabled=true;
+    draw();
+  }else{
+    render();
+    if(still){
+      $('field').animate?.([{opacity:.55},{opacity:1}],{duration:220,easing:'ease-out'});
+    }else{
+      // Fold the sliders away without shifting the canvas or showing the answer early.
+      const end=bar.getBoundingClientRect().height;
+      if(r.mode!=='balance'&&height>end+2)bar.animate?.([{height:height+'px'},{height:end+'px'}],{duration:300,easing:'cubic-bezier(.22,.7,.25,1)'});
+    }
+  }
   if(matchMedia('(max-width: 720px), (pointer: coarse)').matches){
     const rect=board.getBoundingClientRect();
-    if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'center',behavior:'instant'});
+    if(rect.top<0||rect.bottom>window.innerHeight)board.scrollIntoView({block:'nearest',behavior:still?'instant':'smooth'});
   }
-  if(animation===1)return;
-  const duration=r.duration||{cut:650,balance:950,rope:1480,water:3400,jar:2800}[r.mode]||680;
+  if(still)return;
+  const duration=r.duration||{cut:1150,balance:1200,rope:1480,water:3400,jar:2800,candy:1250,lever:1250}[r.mode]||1050;
   let lastTime=null,played=0;
   function frame(t){
     // Let a slow first paint or a backgrounded tab resume from the last visible frame.
     if(lastTime!==null)played+=Math.min(64,t-lastTime);
     lastTime=t;
-    const elapsed=Math.min(played/duration,1);
-    animation=r.mode==='cut'&&!reducedMotion.matches?1-Math.pow(1-elapsed,3):elapsed;
-    if(['rope','roll','billiard'].includes(r.mode)&&elapsed===1){render();return;}
-    draw();
-    if(elapsed<1)animationId=requestAnimationFrame(frame);
+    animation=Math.min(played/duration,1);
+    if(!replay)$('progress').style.transform='scaleX('+animation+')';
+    if(animation===1){
+      if(replay){$('watch').disabled=false;draw();}
+      else{render();document.body.classList.add('scored');}
+      return;
+    }
+    draw();animationId=requestAnimationFrame(frame);
   }
   animationId=requestAnimationFrame(frame);
 }
+$('watch').addEventListener('click',()=>playAnswer(true));
+reducedMotion.addEventListener('change',()=>{
+  $('auto-motion').hidden=!reducedMotion.matches;
+});
 const installCard=$('install-card');
 const installHelp=$('install-help');
 const standalone=matchMedia('(display-mode: standalone)');
@@ -2505,18 +2750,55 @@ $('install-app').addEventListener('click',async event=>{
   installHelp.scrollIntoView({block:'nearest'});
 });
 
-function openDialog(title,html){
+function openDialog(title,html,isRules=false){
+  const dialog=$('dialog');
+  dialog.classList.toggle('rules-open',isRules);
   $('dialog-title').textContent=title;$('dialog-content').innerHTML=html;
   installHelp.textContent='';
   updateInstallCard();
-  $('dialog').setAttribute('aria-labelledby','dialog-title');$('dialog').showModal();
+  dialog.setAttribute('aria-labelledby','dialog-title');
+  if(!dialog.open)dialog.showModal();
+  else $('close').focus({preventScroll:true});
+  dialog.scrollTop=0;
 }
-$('rules').addEventListener('click',()=>{
+function gameRule(mode,round,position){
+  const {play,score}=gameHelp[mode];
+  const name=round?gameName(round):games[mode][0];
+  const icon=position?'<span class="rule-index">'+position+'</span>':
+    '<span class="rule-icon" aria-hidden="true">'+games[mode][1]+'</span>';
+  const specific=round&&(mode==='cut'||(mode==='balance'&&!round.tolerance));
+  const points=specific?scoreInfo(round,initial(round)).explanation:score;
+  return '<details data-game="'+mode+'"'+(practice===mode?' open':'')+'><summary>'+icon+name+'</summary>'+
+    '<p>'+play+'</p><p class="rule-score">'+points+'</p></details>';
+}
+function showRules(){
   stopTime();controls();
-  const intro=practice?'Oefen zo vaak je wilt. Je dagscore blijft staan.':'Iedereen krijgt dezelfde vijf opgaven van vandaag. Morgen wisselen de spellen. Elke ronde is 1.000 punten waard.';
-  openDialog('Spelregels','<p>'+intro+'</p>'+rounds.map(r=>'<p><b>'+gameName(r)+'.</b> '+promptFor(r)+'</p>').join('')+
-    '<p>Bevestig je keuze met <b>Dit is ’m</b>. Bij een tijdspel gebruik je de start- en stopknop. Onder het spel vind je de puntentelling.</p>');
-});
+  const others=Object.keys(games).filter(mode=>!rounds.some(r=>r.mode===mode))
+    .sort((a,b)=>games[a][0].localeCompare(games[b][0],'nl'));
+  const title=practice?'Je oefent nu':preview?'De 5 van morgen':'De 5 van vandaag';
+  const overview='<div class="rules-intro"><h3>Elke dag 5 verschillende spelletjes</h3>'+
+    '<p>Je 5 scores samen vormen je dagscore. Je haalt maximaal <b>1.000 punten per spelletje</b> en <b>5.000 punten per dag</b>.</p></div>'+
+    '<p>Om middernacht (Nederlandse tijd) kiezen we 5 van de '+Object.keys(games).length+' spelletjes. Iedereen krijgt dezelfde opgaven.</p>'+
+    '<p><b>Vrij spelen</b> telt niet mee voor je dagscore. Kies een spelletje en je krijgt elke ronde een nieuwe opgave.</p>'+
+    '<details><summary>Zo speel je het dagspel</summary>'+
+    '<p>Kies een ronde op je scorekaart of speel ze op volgorde. Je kunt je schatting aanpassen tot je op <b>Dit is ’m</b> tikt. Bij de trein en de stopwatch telt het moment waarop je stopt.</p>'+
+    '<p>Hoe dichter je bij het juiste antwoord zit, hoe meer punten je krijgt. Met <b>Bekijk animatie</b> kun je het antwoord nog eens zien. Onder <b>Hoe werkt de score?</b> zie je de berekening.</p>'+
+    '<p>Je browser bewaart je antwoorden, zodat je dezelfde dag op dit apparaat verder kunt. Na alle 5 rondes kun je je scorekaart delen.</p>'+
+    '<p>Kies <b>Verder vrij spelen</b> om je dagscore te behouden. Met <b>Dagspel opnieuw spelen</b> begin je de 5 rondes van die dag weer op nul.</p></details>';
+  openDialog('Spelregels',overview+'<h3 class="rules-section">'+title+'</h3>'+
+    rounds.map((r,i)=>gameRule(r.mode,r,practice?null:i+1)).join('')+
+    '<h3 class="rules-section">De andere '+others.length+' spelletjes</h3>'+
+    others.map(mode=>gameRule(mode)).join('')+
+    '<button type="button" class="primary rules-back" id="rules-back">Terug naar het spel</button>',true);
+  $('rules-back').addEventListener('click',()=>$('dialog').close());
+}
+$('rules').addEventListener('click',showRules);
+function openRulesLink(){
+  if(location.hash!=='#spelregels')return;
+  showRules();
+  history.replaceState(history.state,'',location.pathname+location.search);
+}
+window.addEventListener('hashchange',openRulesLink);
 $('close').addEventListener('click',()=>$('dialog').close());
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=$('dialog').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close();}});
 
@@ -2563,7 +2845,7 @@ function drawScorecard(scores,total,date){
   return card;
 }
 function summary(){
-  if(!states.every(s=>s.locked))return;
+  if(practice||!states.every(s=>s.locked))return;
   const scores=states.map((s,i)=>result(rounds[i],s).score);
   const total=scores.reduce((a,b)=>a+b,0);
   const date=(preview?'Test · ':'')+dateLong+' '+day.slice(0,4);
@@ -2574,9 +2856,12 @@ function summary(){
   const card=drawScorecard(scores,total,date);
   openDialog('Jouw scorekaart',
     '<img id="score-image" width="'+card.width+'" height="'+card.height+'">'+
-    '<div class="share-actions"><button class="primary" id="copy-result">Deel resultaat</button>'+
+    '<button class="primary" id="result-free" type="button">Verder vrij spelen</button>'+
+    '<p class="keep-score">Je dagscore blijft staan.</p>'+
+    '<div class="share-actions"><button id="copy-result">Deel resultaat</button>'+
     '<button id="copy-image">Deel als afbeelding</button><a id="save-image" hidden>Bewaar scorekaart als PNG</a></div>'+
-    '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Speel opnieuw</button>');
+    '<div id="copy-status" role="status"></div><textarea hidden readonly id="manual-copy" aria-label="Uitslag en link om te kopiëren"></textarea><button class="replay" id="replay">Dagspel opnieuw spelen</button>');
+  $('result-free').addEventListener('click',chooseGame);
   const image=$('score-image'),download=$('save-image'),status=$('copy-status');
   const copiedMessage='Gekopieerd naar klembord!';
   image.alt=['Raad maar raak, '+date,...lines,'Dagtotaal '+nl(total)+' / 5.000'].join('. ');
@@ -2680,6 +2965,7 @@ function checkAtMinuteBoundary(){
 checkAtMinuteBoundary();
 new ResizeObserver(fit).observe(board);
 render();fit();
+openRulesLink();
 resumeStats();
 
 </script>
